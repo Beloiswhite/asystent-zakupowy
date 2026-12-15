@@ -48,7 +48,12 @@
       <path d="m5 12.5 4.5 4.5L19 7.5"/>
     </svg>`;
 
-  const ICONS = { logo, mic, alert, info, check };
+  const stop = `
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+    </svg>`;
+
+  const ICONS = { logo, mic, stop, alert, info, check };
 
   // Kolory produktów używane w ilustracjach.
   const COLORS = {

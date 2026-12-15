@@ -492,6 +492,52 @@ svg { display: block; }
   color: var(--ink-soft);
 }
 .composer__hint[data-tone="error"] { color: var(--danger); font-weight: 700; }
+.composer__hint[data-tone="warn"] { color: var(--warn-ink); font-weight: 700; }
+
+/* nagrywanie: pasek zastępuje pole tekstowe, przycisk mikrofonu staje się przyciskiem „stop” */
+.composer--recording .composer__input { display: none; }
+
+.recbar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+}
+.recbar__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse 1s ease-in-out infinite;
+}
+.recbar[data-mode="transcribing"] .recbar__dot { background: var(--brand); }
+.recbar__label { font-weight: 700; white-space: nowrap; }
+.recbar__time { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recbar__meter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 24px;
+  overflow: hidden;
+}
+.recbar__meter i {
+  flex: none;
+  width: 4px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition: background 0.08s;
+}
+.recbar__meter i:nth-child(3n + 1) { height: 14px; }
+.recbar__meter i:nth-child(4n + 2) { height: 20px; }
+.recbar__meter i:nth-child(5n) { height: 11px; }
+.recbar__meter i.on { background: var(--danger); }
+.recbar .btn { margin-left: auto; }
 
 .ended-bar {
   display: flex;
@@ -659,6 +705,8 @@ svg { display: block; }
   cursor: pointer;
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.icon-btn:disabled:hover { background: transparent; color: var(--ink-soft); }
 .icon-btn--live,
 .icon-btn--live:hover { background: var(--danger-soft); color: var(--danger); animation: ring 1.4s ease-out infinite; }
 
@@ -699,6 +747,8 @@ svg { display: block; }
   box-shadow: var(--shadow-1);
 }
 .debug__title { margin: 0 0 2px; font-weight: 700; }
+.debug__modes { max-width: 15em; margin: 0 0 4px; color: var(--ink-soft); }
+.debug label:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
 .debug label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
 /* ---------- Ekrany wąskie ---------- */

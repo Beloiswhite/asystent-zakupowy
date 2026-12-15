@@ -22,6 +22,7 @@
     searching: 'Szukam w katalogu…',
     writing: 'Przygotowuję propozycje…',
     retrying: 'Model nie odpowiada, ponawiam…',
+    transcribing: 'Rozpoznaję mowę…',
   };
 
   const els = {};
@@ -75,6 +76,11 @@
       receiptSummary: document.getElementById('receipt-summary'),
       endBtn: document.getElementById('end-btn'),
       mic: document.getElementById('mic-btn'),
+      recbar: document.getElementById('recbar'),
+      recbarLabel: document.getElementById('recbar-label'),
+      recbarTime: document.getElementById('recbar-time'),
+      recbarMeter: document.getElementById('recbar-meter'),
+      recCancel: document.getElementById('rec-cancel-btn'),
     });
     hydrate(document);
   }
@@ -365,7 +371,8 @@
     demo: 'Tryb demonstracyjny',
     ready: 'Gotowy',
     busy: STAGES.analyzing,
-    listening: 'Słucham… mów teraz',
+    listening: 'Nagrywam… mów teraz',
+    transcribing: STAGES.transcribing,
     offline: 'Brak połączenia z serwerem',
     error: 'Asystent niedostępny',
     ended: 'Rozmowa zakończona',
@@ -376,9 +383,11 @@
     els.statusText.textContent = text || STATUS_TEXT[kind] || '';
   }
 
-  function setHint(text, tone) {
+  // source pozwala odróżnić podpowiedzi o długości wiadomości (znikają przy edycji) od pozostałych.
+  function setHint(text, tone, source) {
     els.hint.textContent = text || '';
     els.hint.dataset.tone = tone || '';
+    els.hint.dataset.source = source || '';
   }
 
   function setEnded(ended) {
@@ -389,10 +398,50 @@
     els.endBtn.disabled = ended;
   }
 
-  function setMicActive(active) {
-    els.mic.classList.toggle('icon-btn--live', active);
-    els.mic.setAttribute('aria-pressed', String(active));
-    els.mic.setAttribute('aria-label', active ? 'Zatrzymaj dyktowanie' : 'Dyktuj wiadomość');
+  // ---------- nagrywanie ----------
+
+  const METER_BARS = 14;
+  const clock = (ms) => {
+    const sec = Math.floor(ms / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  };
+
+  function buildMeter() {
+    if (els.recbarMeter.childElementCount) return;
+    for (let i = 0; i < METER_BARS; i += 1) els.recbarMeter.append(h('i'));
+  }
+
+  // mode: 'idle' | 'recording' | 'transcribing'
+  function setRecording(mode, { maxMs } = {}) {
+    buildMeter();
+    const recording = mode === 'recording';
+    const busy = mode !== 'idle';
+    els.composer.classList.toggle('composer--recording', busy);
+    els.recbar.hidden = !busy;
+    els.recbar.dataset.mode = mode;
+    els.recbarLabel.textContent = recording ? 'Nagrywanie' : STAGES.transcribing;
+    els.recbarTime.hidden = !recording;
+    els.recbarMeter.hidden = !recording;
+    els.recCancel.hidden = !recording;
+    if (recording) {
+      els.recbarTime.textContent = `0:00 / ${clock(maxMs || 30000)}`;
+      els.recbarTime.dataset.max = clock(maxMs || 30000);
+      setLevel(0);
+    }
+    els.mic.classList.toggle('icon-btn--live', recording);
+    els.mic.setAttribute('aria-pressed', String(recording));
+    els.mic.setAttribute('aria-label', recording ? 'Zakończ nagrywanie i rozpoznaj mowę' : 'Nagraj wiadomość głosową');
+    els.mic.innerHTML = recording ? ICONS.stop : ICONS.mic;
+    els.mic.disabled = mode === 'transcribing';
+  }
+
+  function setRecordingTime(ms) {
+    els.recbarTime.textContent = `${clock(ms)} / ${els.recbarTime.dataset.max || '0:30'}`;
+  }
+
+  function setLevel(level) {
+    const lit = Math.round(level * METER_BARS);
+    Array.from(els.recbarMeter.children).forEach((bar, i) => bar.classList.toggle('on', i < lit));
   }
 
   function autosize() {
@@ -405,6 +454,7 @@
     init, els, h, STAGES, formatPrice, valueLabel, labelOf, CATEGORY_LABELS,
     addMessage, markUnsent, addActions, addTyping, addDivider, clearLog,
     addProducts, addSelection, renderSuggestions, setSuggestionsDisabled,
-    renderReceipt, resetReceiptMemory, setStatus, setHint, setEnded, setMicActive, autosize, scrollToLatest,
+    renderReceipt, resetReceiptMemory, setStatus, setHint, setEnded, setRecording, setRecordingTime, setLevel,
+    autosize, scrollToLatest,
   };
 })();

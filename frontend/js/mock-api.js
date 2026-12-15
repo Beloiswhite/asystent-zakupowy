@@ -92,6 +92,14 @@
   const ANY = 'dowolny';
 
   const EXAMPLES = ['Słuchawki do 200 zł', 'Buty do biegania, rozmiar 42', 'Laptop do nauki do 3000 zł'];
+  const MOCK_TRANSCRIPTS = [
+    'Chcę słuchawki do 200 zł.',
+    'Nauszne, bezprzewodowe, czarne.',
+    'Coś tańszego.',
+    'Szukam butów do biegania, rozmiar 42.',
+    'Do 400 zł.',
+    'Laptop do nauki do 3000 zł.',
+  ];
 
   // ---------- rozpoznawanie wypowiedzi (w prawdziwym systemie robi to LLM) ----------
 
@@ -310,7 +318,8 @@
   // ---------- klient ----------
 
   function createMockApi(cfg) {
-    const debug = { failNetwork: false, failLlm: false, slow: false };
+    const debug = { failNetwork: false, failLlm: false, slow: false, failStt: false, noSpeech: false };
+    let sttTurn = 0;
     const wait = () => {
       const [min, max] = cfg.mockDelayMs;
       const ms = debug.slow ? 4000 : min + Math.random() * (max - min);
@@ -427,6 +436,20 @@
       sessions.delete(sessionId);
     }
 
+    // Symulacja rozpoznawania mowy: zwraca kolejne zdania przykładowej rozmowy,
+    // niezależnie od treści nagrania. Prawdziwe rozpoznawanie daje tryb stt: 'api'.
+    async function transcribe(blob, { onStatus = () => {} } = {}) {
+      onStatus('transcribing');
+      await wait();
+      if (debug.failNetwork) throw new window.ApiError('network');
+      if (debug.failStt) throw new window.ApiError('stt_unavailable', 'Model rozpoznawania mowy nie jest załadowany.');
+      if (!blob || !blob.size) throw new window.ApiError('audio_invalid', 'Plik jest pusty.');
+      if (debug.noSpeech) throw new window.ApiError('no_speech', 'W nagraniu słychać tylko ciszę.');
+      const text = MOCK_TRANSCRIPTS[sttTurn % MOCK_TRANSCRIPTS.length];
+      sttTurn += 1;
+      return { text, language: 'pl', confidence: 0.93, duration_s: null, processing_ms: 600 };
+    }
+
     async function health() {
       if (debug.failNetwork) throw new window.ApiError('network');
       return { ok: true };
@@ -437,7 +460,7 @@
       if (s) s.lastActivity = 0;
     }
 
-    return { kind: 'mock', sendMessage, selectProduct, endSession, health, debug, expireSession };
+    return { kind: 'mock', sendMessage, selectProduct, endSession, transcribe, health, debug, expireSession };
   }
 
   window.createMockApi = createMockApi;
