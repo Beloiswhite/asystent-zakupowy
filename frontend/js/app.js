@@ -312,6 +312,17 @@
     });
   }
 
+  // ---------- czasy etapów (panel testowy) ----------
+
+  const lastTimings = {};
+
+  function showTimings(values) {
+    if (!cfg.debug) return;
+    Object.entries(values || {}).forEach(([key, ms]) => { if (typeof ms === 'number') lastTimings[key] = ms; });
+    const line = Object.entries(lastTimings).map(([key, ms]) => `${key}: ${Math.round(ms)} ms`).join(', ');
+    document.getElementById('debug-timings').textContent = line ? `Ostatnie czasy: ${line}` : '';
+  }
+
   // ---------- odpowiedzi ----------
 
   function autoRead(msg) {
@@ -319,6 +330,7 @@
   }
 
   function handleResponse(r) {
+    showTimings(r.timings);
     // po zakończeniu backend czyści sesję, ale paragon pokazuje ostatni stan wymagań
     if (r.state !== 'ended') state.requirements = r.requirements;
     state.missing = r.missing;
@@ -528,6 +540,7 @@
     UI.setStatus('transcribing');
     try {
       const result = await api.transcribe(blob);
+      showTimings({ stt: result.processing_ms });
       if (!result.text) {
         UI.setHint(STT_ERRORS.no_speech, 'error', 'voice');
         return;
