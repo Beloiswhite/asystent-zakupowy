@@ -23,6 +23,7 @@
     writing: 'Przygotowuję propozycje…',
     retrying: 'Model nie odpowiada, ponawiam…',
     transcribing: 'Rozpoznaję mowę…',
+    retrieving: 'Szukam w bazie wiedzy…',
   };
 
   const els = {};
@@ -278,6 +279,22 @@
     return card;
   }
 
+  // ---------- źródła odpowiedzi z bazy wiedzy ----------
+
+  function addSources(container, sources) {
+    const list = h('ul', { className: 'sources__list' });
+    sources.forEach((src) => {
+      const section = (src.section || '').split(' › ').filter((part) => part !== src.title).join(' › ');
+      list.append(h('li', { className: 'sources__item', attrs: { title: src.path || null } },
+        h('span', { className: 'sources__title', text: src.title }),
+        section ? h('span', { className: 'sources__section', text: ` › ${section}` }) : null));
+    });
+    const box = h('div', { className: 'sources', attrs: { role: 'note', 'aria-label': 'Źródła odpowiedzi' } },
+      h('p', { className: 'sources__label', text: 'Na podstawie:' }), list);
+    appendExtra(container, box);
+    return box;
+  }
+
   // ---------- podpowiedzi ----------
 
   function renderSuggestions(list, onPick) {
@@ -507,7 +524,7 @@
   window.AppUI = {
     init, els, h, STAGES, formatPrice, valueLabel, labelOf, CATEGORY_LABELS,
     addMessage, markUnsent, addActions, addTyping, addDivider, clearLog,
-    addProducts, addSelection, renderSuggestions, setSuggestionsDisabled,
+    addProducts, addSelection, addSources, renderSuggestions, setSuggestionsDisabled,
     renderReceipt, resetReceiptMemory, addSpeakButton, renderVoiceSettings, setStatus, setHint, setEnded, setRecording, setRecordingTime, setLevel,
     autosize, scrollToLatest,
   };

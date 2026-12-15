@@ -8,7 +8,7 @@
  *   endSession(sessionId)                         -> Promise<void>
  *   transcribe(blob, opts)                        -> Promise<SttResponse>
  *   synthesize({ text, voice, speed })            -> Promise<{ audio_url, duration_s, cached, speech }>
- * opts.onStatus(stage) informuje o etapie pracy: 'analyzing' | 'searching' | 'writing' | 'retrying' | 'transcribing'.
+ * opts.onStatus(stage) informuje o etapie pracy: 'analyzing' | 'searching' | 'retrieving' | 'writing' | 'retrying' | 'transcribing'.
  *
  * Każdy moduł (czat, STT, TTS) może mieć inny tryb: create() składa jednego klienta z części
  * pochodzących z backendu i z symulacji, zgodnie z APP_CONFIG.modes.
@@ -55,7 +55,15 @@
       failed_attempts: d.failed_attempts ?? 0,
       end_reason: d.end_reason || null,
       timings: d.timings || null,
+      sources: Array.isArray(d.sources) ? d.sources.map(normalizeSource).filter(Boolean) : [],
     };
+  }
+
+  function normalizeSource(src) {
+    if (!src) return null;
+    if (typeof src === 'string') return { title: src, section: '', path: src };
+    const title = src.title || src.path || src.source || '';
+    return title ? { title, section: src.section || '', path: src.path || src.source || '' } : null;
   }
 
   function normalizeTranscript(data) {

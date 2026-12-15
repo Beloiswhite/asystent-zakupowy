@@ -468,6 +468,22 @@ svg { display: block; }
 .selection__name { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 1.0625rem/1.25 var(--font-display); }
 .selection__check { display: inline-flex; color: var(--brand); }
 
+/* źródła odpowiedzi z bazy wiedzy: blisko dymka, ciszej niż treść */
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  max-width: 36em;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.sources__label { margin: 0; font-weight: 700; }
+.sources__list { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
+.sources__item { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.sources__title { color: var(--ink); }
+
 /* ---------- 6. Pole wiadomości i podpowiedzi ---------- */
 
 .composer-area { padding: 8px var(--gutter) 16px; }
