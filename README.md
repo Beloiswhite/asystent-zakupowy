@@ -1,6 +1,6 @@
 # Asystent Zakupowy
 
-Konwersacyjny asystent zakupowy działający na lokalnym modelu językowym uruchomionym w [Ollama](https://ollama.com). Użytkownik opisuje w czacie (tekstem lub głosem), czego szuka, asystent dopytuje o brakujące szczegóły, a następnie proponuje konkretne modele z katalogu, które spełniają podane wymagania.
+Konwersacyjny asystent zakupowy działający w całości lokalnie: model językowy w [Ollama](https://ollama.com), rozpoznawanie mowy faster-whisper, synteza mowy Piper i baza wiedzy z wyszukiwaniem (RAG). Użytkownik mówi lub pisze, czego szuka, asystent dopytuje o brakujące szczegóły, proponuje konkretne modele z katalogu, odpowiada na pytania na podstawie poradników i zasad sklepu, a odpowiedzi może czytać na głos.
 
 Przykładowa rozmowa:
 
@@ -404,25 +404,43 @@ Interfejs to aplikacja webowa w katalogu [`frontend/`](frontend/). Działa od ra
 
 ## Architektura i technologie
 
-| Warstwa | Technologia | Rola |
-|---|---|---|
-| Model językowy | Ollama + `qwen2.5:7b` (model ustawiany w `.env`; słabsze komputery: `llama3.2:3b`; dla lepszego polskiego warto sprawdzić Bielika od SpeakLeash) | rozmowa, rozpoznawanie intencji i wymagań, opis propozycji |
-| Backend | Python 3.11+, FastAPI, Pydantic, biblioteka `ollama` | API, stan sesji, walidacja JSON, obsługa błędów |
-| Dane | `products.json`, `categories.json` | katalog produktów i wymagane parametry każdej kategorii |
-| Rekomendacje | własny moduł w Pythonie | filtrowanie, punktacja, wybór top 3 |
-| Frontend | HTML, CSS, JavaScript (bez frameworka), serwowany przez FastAPI | okno czatu, karty produktów, panel wymagań |
-| Głos (opcjonalnie) | Web Speech API w przeglądarce | dyktowanie zapytań i odczyt odpowiedzi |
-| Testy | pytest | testy rekomendera i jakości rozpoznawania wymagań |
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 70, "rankSpacing": 70}}}%%
+flowchart TB
+    U(["Użytkownik"]) <--> FE["Interfejs w przeglądarce"]
+    FE -- "nagranie" --> STT["/api/stt<br/>audio.py + faster-whisper"]
+    STT -- "tekst" --> FE
+    FE -- "wiadomość" --> CHAT["/api/chat<br/>menedżer dialogu"]
+    CHAT -- "odpowiedź" --> FE
+    FE -- "do odczytu" --> TTS["/api/tts<br/>normalizacja + Piper"]
+    TTS -- "WAV" --> FE
+    CHAT <--> RAG["RAG<br/>baza wiedzy + bge-m3"]
+    CHAT <--> LLM["Ollama<br/>model językowy"]
+    CHAT <--> REC["rekomender<br/>katalog produktów"]
+```
 
-**Zasada projektu: model rozmawia, kod liczy.** Model językowy nie wybiera produktów i nie zna cen z pamięci, bo mógłby je wymyślić. Jego zadania to zrozumienie wypowiedzi, zadawanie pytań i opisanie gotowych wyników. Produkty wybiera deterministyczny kod na podstawie katalogu, dzięki czemu każda rekomendacja jest prawdziwa i powtarzalna.
+Przeglądarka prowadzi przepływ: nagrywa wypowiedź, wysyła ją do rozpoznania, przekazuje tekst do czatu, a odpowiedź pokazuje i (jeśli użytkownik chce) wysyła do syntezy mowy. Każdy moduł ma w interfejsie osobny tryb `mock` / `api`, więc można go rozwijać i pokazywać niezależnie od pozostałych.
+
+| Warstwa | Technologia | Rola | Lab |
+|---|---|---|---|
+| Interfejs | HTML, CSS, JavaScript (bez frameworka), serwowany przez FastAPI | rozmowa, nagrywanie, odtwarzanie, karty produktów, paragon wymagań | 5 |
+| Rozpoznawanie mowy | MediaRecorder w przeglądarce, PyAV i numpy w Pythonie, faster-whisper (model `small`, język `pl`) | zamiana wypowiedzi na tekst | 6 |
+| Synteza mowy | Piper (głosy `pl_PL-gosia-medium`, `pl_PL-darkman-medium`), `num2words` do normalizacji | czytanie odpowiedzi na głos | 7 |
+| Model językowy | Ollama + `qwen2.5:7b` (słabsze komputery: `llama3.2:3b`; do porównania Bielik od SpeakLeash) | rozmowa, wyodrębnianie wymagań, opis propozycji, odpowiedzi z bazy wiedzy | 8 |
+| Katalog i rekomendacje | `products.json`, `categories.json`, własny moduł w Pythonie | filtrowanie, punktacja, wybór top 3 | 8 |
+| Baza wiedzy (RAG) | poradniki Markdown, zasady sklepu TXT, opisy produktów JSON; wektory `bge-m3` z Ollama, wyszukiwanie numpy | odpowiedzi na pytania na podstawie dokumentów ze źródłami | 9 |
+| Backend | Python 3.11+, FastAPI, Pydantic | API, sesje, walidacja, obsługa błędów | 6–10 |
+| Testy | pytest, Playwright | testy modułów, integracyjne i funkcjonalne | 6–10 |
+
+**Zasada projektu: model rozmawia, kod liczy.** Model językowy nie wybiera produktów i nie zna cen z pamięci, bo mógłby je wymyślić. Jego zadania to zrozumienie wypowiedzi, zadawanie pytań i opisanie gotowych wyników. Produkty wybiera deterministyczny kod na podstawie katalogu, a na pytania o wiedzę model odpowiada tylko na podstawie fragmentów znalezionych w bazie wiedzy i podaje ich źródła. Gdy baza nie zawiera odpowiedzi, asystent mówi to wprost.
 
 Rozpoznawanie wymagań korzysta z trybu structured outputs w Ollama: do zapytania przekazywany jest schemat JSON (`format=Requirements.model_json_schema()`), a odpowiedź jest walidowana przez Pydantic.
 
 ### Kontrakt API (wspólny dla obu osób)
 
-Ustalony na początku, żeby frontend i backend mogły powstawać równolegle (frontend na początku korzysta z przykładowej odpowiedzi zapisanej na sztywno).
+Ustalony na początku, żeby frontend i backend mogły powstawać równolegle. Symulacja w `frontend/js/mock-api.js` zwraca odpowiedzi dokładnie w tym formacie.
 
-`POST /api/chat`
+#### `POST /api/chat`
 
 ```json
 { "session_id": "a1b2c3", "message": "Chcę słuchawki do 200 zł" }
@@ -439,7 +457,8 @@ Odpowiedź:
     "budget_max": 200,
     "attributes": { "typ": null, "lacznosc": null, "kolor": null }
   },
-  "products": []
+  "products": [],
+  "sources": []
 }
 ```
 
@@ -447,86 +466,114 @@ Pole `state` przyjmuje wartości:
 
 - `asking`: asystent dopytuje o szczegóły,
 - `recommending`: w `products` są propozycje (pola `id`, `name`, `price`, `attributes`, `reason`),
+- `answering`: odpowiedź na pytanie o wiedzę, w `sources` są fragmenty bazy wiedzy (`title`, `section`, `path`),
 - `no_results`: brak pasujących produktów,
 - `out_of_scope`: wiadomość spoza zakresu lub niezrozumiała,
 - `selected`: użytkownik wybrał produkt,
 - `ended`: rozmowa zakończona.
 
-Pola opcjonalne, z których korzysta interfejs: `missing` (brakujące parametry), `asking_about` (parametry, o które asystent właśnie pyta), `suggestions` (gotowe odpowiedzi), `selected_product`, `end_reason` (`user` lub `failed_attempts`) oraz w produktach `image`, `rating`, `features` i `category`. Wartość `"dowolny"` w `attributes` oznacza odpowiedź „nie wiem”. Szczegóły: [`docs/interfejs.md`](docs/interfejs.md#7-integracja-z-pozostałymi-modułami).
+Pola opcjonalne, z których korzysta interfejs: `missing` (brakujące parametry), `asking_about` (parametry, o które asystent właśnie pyta), `suggestions` (gotowe odpowiedzi), `selected_product`, `end_reason` (`user` lub `failed_attempts`), `timings` (czasy etapów w ms) oraz w produktach `image`, `rating`, `features` i `category`. Wartość `"dowolny"` w `attributes` oznacza odpowiedź „nie wiem”. Szczegóły: [`docs/interfejs.md`](docs/interfejs.md#7-integracja-z-pozostałymi-modułami).
 
-Wybór produktu to to samo żądanie z polem `selected_product_id` zamiast `message`. Przycisk „Zakończ rozmowę” wywołuje `DELETE /api/session/{session_id}`. Gdy Ollama nie odpowiada mimo ponowień, backend zwraca HTTP 503 z treścią `{"error": "llm_unavailable"}`, a dla wygasłej sesji HTTP 404 z treścią `{"error": "session_expired"}`.
+Wybór produktu to to samo żądanie z polem `selected_product_id` zamiast `message`. Przycisk „Zakończ rozmowę” wywołuje `DELETE /api/session/{session_id}`.
+
+#### `POST /api/stt`
+
+Formularz `multipart/form-data` z polem `audio` (webm, ogg, wav lub mp3, do 5 MB i 30 s). Odpowiedź:
+
+```json
+{ "text": "Chcę słuchawki do dwustu złotych.", "language": "pl", "confidence": 0.94, "duration_s": 2.8, "processing_ms": 1450 }
+```
+
+#### `POST /api/tts`
+
+```json
+{ "text": "Mam trzy propozycje w Twoim budżecie.", "voice": "pl_PL-gosia-medium", "speed": 1.0 }
+```
+
+Odpowiedź: `{"audio_url": "/audio/3f9c….wav", "duration_s": 2.1, "cached": false}`; plik pobiera się przez `GET /audio/{plik}`.
+
+#### `GET /health`
+
+Stan modułów: `{"stt": "ready", "tts": "ready", "llm": "ready", "rag": "loading"}` (wartości `ready`, `loading`, `unavailable`).
+
+#### Błędy
+
+Każdy błąd ma treść `{"error": "<kod>", "detail": "<opis>"}`.
+
+| HTTP | Kod | Kiedy |
+|---|---|---|
+| 422 | `audio_invalid`, `audio_too_short`, `audio_too_long`, `no_speech` | nagranie uszkodzone, za krótkie, za długie albo bez mowy |
+| 422 | `text_empty`, `text_too_long` | zły tekst do syntezy (limit 1000 znaków) |
+| 404 | `session_expired` | sesja wygasła po 30 minutach bez aktywności |
+| 503 | `llm_unavailable`, `stt_unavailable`, `tts_unavailable` | model nie odpowiada lub nie jest załadowany, mimo ponowień |
 
 ### Struktura repozytorium
 
 ```
 asystent-zakupowy/
 ├── README.md
-├── docs/                    schematy blokowe, opis i zrzuty interfejsu
+├── docs/                      plan, schematy blokowe, opisy modułów i zrzuty
+├── frontend/                  interfejs (index.html, css/, js/)                 (B)
 ├── backend/
 │   ├── app/
-│   │   ├── main.py          endpointy FastAPI                     (A)
-│   │   ├── llm.py           klient Ollama i prompty                (A)
-│   │   ├── dialog.py        menedżer rozmowy i stan sesji          (A)
-│   │   ├── recommender.py   filtrowanie i ranking                  (B)
-│   │   └── schemas.py       modele Pydantic                    (A + B)
-│   ├── data/
-│   │   ├── products.json                                           (B)
-│   │   └── categories.json                                         (B)
-│   ├── tests/                                                  (A + B)
+│   │   ├── main.py            endpointy FastAPI, serwowanie frontendu           (A)
+│   │   ├── config.py          ustawienia z .env                                 (A)
+│   │   ├── schemas.py         modele Pydantic                               (A + B)
+│   │   ├── audio.py           dekodowanie i walidacja nagrań                    (B)
+│   │   ├── stt.py             faster-whisper                                    (A)
+│   │   ├── text_normalize.py  liczby i skróty słownie przed syntezą             (B)
+│   │   ├── tts.py             Piper, zapis i pamięć podręczna plików            (A)
+│   │   ├── llm.py, prompts.py klient Ollama i instrukcje systemowe              (A)
+│   │   ├── dialog.py          menedżer rozmowy i sesje                          (A)
+│   │   ├── recommender.py     filtrowanie i ranking                             (B)
+│   │   └── rag/               loaders.py, chunking.py (B); embeddings.py, index.py, retriever.py (A)
+│   ├── data/                  products.json, categories.json                    (B)
+│   ├── knowledge/             poradniki, zasady sklepu, słownik pojęć           (B)
+│   ├── scripts/               pobieranie głosów, budowa indeksu, ewaluacje  (A + B)
+│   ├── tests/                                                               (A + B)
 │   └── requirements.txt
-└── frontend/                gotowy interfejs z symulacją backendu   (B)
-    ├── index.html
-    ├── css/style.css
-    └── js/                  config, api, mock-api, ui, app, voice, icons
+└── .gitignore                 modele, nagrania, pamięć podręczna TTS, indeks RAG
 ```
 
 Każda osoba pracuje głównie we „własnych” plikach, więc konflikty przy scalaniu są rzadkie.
 
 ## Plan prac i podział zadań
 
-### Etap 0: wspólnie
+Szczegółowy plan z zakresem każdego zadania, kryteriami ukończenia, zależnościami i przypisaniem wymagań z zajęć do zadań: [`docs/plan.md`](docs/plan.md). Laboratoria są kamieniami milowymi (milestones) na GitHubie, a zadania osobnymi issues.
 
-- [x] README ze schematem blokowym interakcji
-- [x] Obsługa błędów, scenariusze skrajne i cztery warianty przebiegu interakcji
-- [ ] Uzgodnienie kontraktu API i modeli danych w `schemas.py` (`Requirements`, `Product`, `ChatRequest`, `ChatResponse`)
-- [ ] Wybór trzech kategorii produktów i ich kluczowych parametrów (propozycja: słuchawki, buty sportowe, laptopy)
+| Lab | Temat | Termin | Osoba A (Bimek2137) | Osoba B (Beloiswhite) | Wspólnie | Status |
+|---|---|---|---|---|---|---|
+| 5 | [Interfejs graficzny](docs/plan.md#laboratorium-5-interfejs-graficzny) | 16.12.2026 (śr) | – | interfejs z symulacją backendu | – | gotowe |
+| 6 | [Rozpoznawanie mowy (STT)](docs/plan.md#laboratorium-6-rozpoznawanie-mowy-stt) | 22.12.2026 (wt) | szkielet backendu, faster-whisper, `/api/stt` | nagrywanie w interfejsie, przetwarzanie audio w Pythonie | testy WER, wybór modelu | do zrobienia |
+| 7 | [Synteza mowy (TTS)](docs/plan.md#laboratorium-7-synteza-mowy-tts) | 10.01.2027 (nd) | Piper, `/api/tts`, zapis plików | normalizacja tekstu, odtwarzanie w interfejsie | – | do zrobienia |
+| 8 | [Lokalny model językowy (LLM)](docs/plan.md#laboratorium-8-lokalny-model-językowy-llm) | 17.01.2027 (nd) | klient Ollama, prompty, menedżer dialogu, testy jakości | katalog, rekomender, integracja interfejsu, zestaw testowy | – | do zrobienia |
+| 9 | [Baza wiedzy i RAG](docs/plan.md#laboratorium-9-baza-wiedzy-i-rag) | 24.01.2027 (nd) | indeks i wyszukiwanie, integracja z LLM | dokumenty, odczyt i chunking, źródła w interfejsie | testy RAG | do zrobienia |
+| 10 | [Integracja modułów](docs/plan.md#laboratorium-10-integracja-modułów) | 31.01.2027 (nd) | testy integracyjne, stabilność, pomiary | testy E2E, schematy, dokumentacja | poprawki, raport, prezentacja | do zrobienia |
 
-### Etap 1–2: równolegle
-
-- [x] Interfejs graficzny z symulacją backendu (zadania B4 i B5)
-
-| | Osoba A: mózg asystenta (LLM, dialog, API) | Osoba B: dane i interfejs (katalog, rekomendacje, frontend) |
-|---|---|---|
-| 1 | Szkielet backendu: FastAPI, `/health`, konfiguracja `.env` (adres Ollama, nazwa modelu), `requirements.txt` | Katalog `products.json` (3 kategorie × ok. 20 produktów) i `categories.json` (parametry wymagane i opcjonalne) |
-| 2 | Klient Ollama i prompt systemowy, rozpoznawanie intencji i wymagań do JSON z walidacją, limitem czasu 30 s i maks. 2 ponowieniami | Rekomender: filtry twarde, punktacja preferencji, wybór top 3, najbliższa opcja i łagodzenie kryteriów przy braku wyników |
-| 3 | Menedżer dialogu: stan sesji, brakujące parametry, limit 3 dopytań, „nie wiem” jako parametr dowolny, licznik nieudanych prób, wygasanie sesji | Testy pytest rekomendera |
-| 4 | Endpointy `POST /api/chat` i `DELETE /api/session/{id}`, odpowiedź 503 przy awarii Ollama (na początku z atrapą rekomendera) | Frontend: okno czatu, karty produktów z przyciskiem „Wybieram”, panel „Twoje wymagania”, wskaźnik „Asystent pisze…” (na początku z atrapą API) |
-| 5 | Opis rekomendacji przez model wyłącznie na podstawie danych z katalogu, podsumowanie wyboru i pożegnanie | Walidacja wiadomości, komunikaty błędów, przyciski „Zakończ rozmowę”, „Nowa rozmowa”, „Spróbuj ponownie”; opcjonalnie głos przez Web Speech API (`pl-PL`) |
-| 6 | Zestaw ok. 20 przykładowych wypowiedzi z oczekiwanymi wymaganiami, porównanie dwóch modeli | Instrukcja uruchomienia i scenariusze demonstracyjne odpowiadające czterem wariantom |
-
-### Etap 3: wspólnie
-
-- [ ] Integracja frontendu z API i przejście wszystkich czterech wariantów na działającej aplikacji
-- [ ] Dopracowanie promptów na podstawie testów
-- [ ] Przygotowanie prezentacji i demonstracji
+Przed laboratoriami zrealizowano projekt interakcji: [schemat blokowy](#schemat-blokowy-interakcji-użytkownika-z-systemem), [obsługę błędów](#walidacja-i-scenariusze-skrajne) i [cztery warianty przebiegu](#warianty-przebiegu-interakcji).
 
 ### Zasady pracy z repozytorium
 
-- Gałąź `main` zawiera tylko działający kod; każde zadanie powstaje na osobnej gałęzi `feature/<nazwa>`.
-- Zmiany trafiają do `main` przez pull request, który przegląda druga osoba.
-- Zadania z tabeli są prowadzone jako GitHub Issues oznaczone etykietą `osoba-a` lub `osoba-b`.
+- Gałąź `main` zawiera tylko działający kod; każde zadanie powstaje na osobnej gałęzi `feature/<id>-<nazwa>`, np. `feature/l6-b2-audio`.
+- Zmiany trafiają do `main` przez pull request z `Closes #<numer>`, który przegląda druga osoba.
+- Każda osoba commituje ze swojego konta GitHub; issues mają etykietę `osoba-a` lub `osoba-b` i kamień milowy swojego laboratorium.
 
 ## Uruchomienie
 
 Sam interfejs w trybie demonstracyjnym: otwórz `frontend/index.html` w przeglądarce.
 
-Całość z backendem (w przygotowaniu):
+Całość z backendem (w przygotowaniu, Windows / PowerShell):
 
-```bash
+```powershell
 ollama pull qwen2.5:7b
+ollama pull bge-m3
 cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python scripts/download_voices.py
+python scripts/build_index.py
 uvicorn app.main:app --reload
 ```
 
-Następnie ustaw `mode: 'api'` w `frontend/js/config.js` i otwórz `http://localhost:8000` w przeglądarce.
+Następnie otwórz `http://localhost:8000`. Model faster-whisper pobiera się automatycznie przy pierwszym uruchomieniu.
