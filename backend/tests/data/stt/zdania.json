@@ -1,0 +1,25 @@
+{
+  "opis": "Zdania do nagrania dla testów rozpoznawania mowy (L6-AB1). Osoba B nagrywa s01–s10, osoba A s11–s20. Plik nagrania nazywa się jak id zdania, np. s01.webm.",
+  "zdania": [
+    {"id": "s01", "osoba": "B", "tekst": "Chcę słuchawki do 200 zł."},
+    {"id": "s02", "osoba": "B", "tekst": "Nauszne, bezprzewodowe, najlepiej czarne."},
+    {"id": "s03", "osoba": "B", "tekst": "Szukam butów do biegania w rozmiarze 42."},
+    {"id": "s04", "osoba": "B", "tekst": "Potrzebuję laptopa do nauki, budżet około 3000 zł."},
+    {"id": "s05", "osoba": "B", "tekst": "Nie wiem, wszystko jedno."},
+    {"id": "s06", "osoba": "B", "tekst": "Pokaż coś tańszego."},
+    {"id": "s07", "osoba": "B", "tekst": "Czym jest aktywna redukcja szumów?"},
+    {"id": "s08", "osoba": "B", "tekst": "Ile mam dni na zwrot towaru?"},
+    {"id": "s09", "osoba": "B", "tekst": "Wybieram pierwsze słuchawki."},
+    {"id": "s10", "osoba": "B", "tekst": "Jednak rezygnuję, dziękuję."},
+    {"id": "s11", "osoba": "A", "tekst": "Szukam douszek z etui ładującym."},
+    {"id": "s12", "osoba": "A", "tekst": "Mają być przewodowe, do 150 zł."},
+    {"id": "s13", "osoba": "A", "tekst": "Buty na siłownię, rozmiar 44, kolor czerwony."},
+    {"id": "s14", "osoba": "A", "tekst": "Laptop do gier z ekranem 17 cali."},
+    {"id": "s15", "osoba": "A", "tekst": "Podnieś budżet do 400 zł."},
+    {"id": "s16", "osoba": "A", "tekst": "Jak długo trwa dostawa kurierem?"},
+    {"id": "s17", "osoba": "A", "tekst": "Czy laptop z 16 GB RAM wystarczy do programowania?"},
+    {"id": "s18", "osoba": "A", "tekst": "Jaki rozmiar butów wybrać, jeśli stopa ma 27 centymetrów?"},
+    {"id": "s19", "osoba": "A", "tekst": "Zmień kolor na biały."},
+    {"id": "s20", "osoba": "A", "tekst": "Zacznij nowe wyszukiwanie."}
+  ]
+}
