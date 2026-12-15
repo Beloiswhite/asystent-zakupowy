@@ -1,0 +1,14 @@
+{
+  "pytania": [
+    {"pytanie": "Czy mogę zwrócić słuchawki douszne po otwarciu opakowania?", "odpowiedz": "Nie. Ze względów higienicznych słuchawki douszne można zwrócić tylko w nieotwartym opakowaniu. Słuchawki nauszne można zwrócić także po otwarciu.", "kategoria": "sklep"},
+    {"pytanie": "Czy mogę wymienić buty na inny rozmiar?", "odpowiedz": "Tak, wymiana na inny rozmiar jest bezpłatna. W formularzu zwrotu wybierz opcję wymiany i nowy rozmiar.", "kategoria": "buty"},
+    {"pytanie": "Od jakiej kwoty dostawa jest darmowa?", "odpowiedz": "Dostawa kurierem i do paczkomatu jest bezpłatna przy zamówieniach od 199 zł.", "kategoria": "sklep"},
+    {"pytanie": "Czy laptop z 8 GB RAM wystarczy do nauki?", "odpowiedz": "Do pisania dokumentów, przeglądarki i wideorozmów 8 GB wystarczy. 16 GB daje zapas, gdy otwierasz wiele kart lub programów naraz.", "kategoria": "laptopy"},
+    {"pytanie": "Czy słuchawki z redukcją szumów działają bez muzyki?", "odpowiedz": "Tak. Redukcję szumów można włączyć bez odtwarzania muzyki, na przykład żeby wyciszyć hałas w samolocie albo w biurze.", "kategoria": "sluchawki"},
+    {"pytanie": "Czy można kupić na raty?", "odpowiedz": "Tak, przy zamówieniach od 1000 zł dostępne są raty 0% w 10 ratach.", "kategoria": "sklep"},
+    {"pytanie": "Czy buty do biegania nadają się na siłownię?", "odpowiedz": "Nie najlepiej. Miękka amortyzacja biegowa ugina się pod ciężarem, przez co przysiad i martwy ciąg są mniej stabilne. Na siłownię lepsze są buty z płaską, twardą podeszwą.", "kategoria": "buty"},
+    {"pytanie": "Jak długo trzyma bateria w słuchawkach dousznych?", "odpowiedz": "Same słuchawki douszne działają zwykle od 5 do 9 godzin, a z doładowaniem w etui łącznie od 20 do 30 godzin.", "kategoria": "sluchawki"},
+    {"pytanie": "Czy do laptopa do gier potrzebna jest osobna karta graficzna?", "odpowiedz": "Tak. Do nowych gier potrzebna jest osobna karta graficzna; zintegrowana wystarczy tylko do prostych gier.", "kategoria": "laptopy"},
+    {"pytanie": "Czy asystent może zmienić moje zamówienie?", "odpowiedz": "Nie. Asystent pomaga wybrać produkt i odpowiada na pytania, ale zamówienia zmienia obsługa klienta.", "kategoria": "sklep"}
+  ]
+}
