@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Asystent Zakupowy</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#composer-input">Przejdź do pola wiadomości</a>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true" data-icon="logo"></span>
+        <div class="brand__text">
+          <h1 class="brand__name">Asystent Zakupowy</h1>
+          <p class="brand__scope">Słuchawki, buty sportowe i laptopy</p>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <p class="status" id="status" role="status" aria-live="polite">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__text">Łączenie…</span>
+        </p>
+        <button class="btn btn--ghost" id="new-chat-btn" type="button">Nowa rozmowa</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chat" aria-label="Rozmowa z asystentem">
+        <div class="chat__scroll" id="chat-scroll">
+          <ol class="chat__log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions"></ol>
+        </div>
+
+        <div class="composer-area" id="composer-area">
+          <div class="chips" id="suggestions" role="group" aria-label="Podpowiedzi odpowiedzi"></div>
+
+          <form class="composer" id="composer" novalidate>
+            <label class="visually-hidden" for="composer-input">Wiadomość do asystenta</label>
+            <textarea class="composer__input" id="composer-input" rows="1"
+              placeholder="Napisz, czego szukasz, np. słuchawki do 200 zł"
+              aria-describedby="composer-hint"></textarea>
+            <button class="icon-btn" id="mic-btn" type="button" aria-label="Dyktuj wiadomość" aria-pressed="false" hidden>
+              <span data-icon="mic" aria-hidden="true"></span>
+            </button>
+            <button class="btn btn--primary composer__send" id="send-btn" type="submit" disabled>Wyślij</button>
+          </form>
+          <p class="composer__hint" id="composer-hint" aria-live="polite"></p>
+
+          <div class="ended-bar" id="ended-bar" hidden>
+            <p class="ended-bar__text">Rozmowa zakończona.</p>
+            <button class="btn btn--primary" id="ended-new-btn" type="button">Nowa rozmowa</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side" id="side" aria-label="Twoje wymagania">
+        <button class="side__toggle" id="receipt-toggle" type="button" aria-expanded="false" aria-controls="side-body">
+          <span class="side__toggle-title">Twoje wymagania</span>
+          <span class="side__toggle-summary" id="receipt-summary">puste</span>
+        </button>
+        <div class="side__body" id="side-body">
+          <div class="receipt" id="receipt"></div>
+          <button class="btn btn--quiet-danger side__end" id="end-btn" type="button">Zakończ rozmowę</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="end-dialog" aria-labelledby="end-dialog-title">
+    <form method="dialog" class="dialog__body">
+      <h2 class="dialog__title" id="end-dialog-title">Zakończyć rozmowę?</h2>
+      <p class="dialog__text" id="end-dialog-text">Zebrane wymagania zostaną usunięte.</p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">Wróć do rozmowy</button>
+        <button class="btn btn--danger" id="end-dialog-confirm" value="confirm" type="submit">Zakończ rozmowę</button>
+      </div>
+    </form>
+  </dialog>
+
+  <aside class="debug" id="debug-panel" aria-label="Symulacja błędów" hidden>
+    <p class="debug__title">Symulacja (tryb demonstracyjny)</p>
+    <label><input type="checkbox" data-debug="failNetwork"> Brak połączenia z serwerem</label>
+    <label><input type="checkbox" data-debug="failLlm"> Model niedostępny</label>
+    <label><input type="checkbox" data-debug="slow"> Wolna odpowiedź (4 s)</label>
+    <button class="btn btn--ghost btn--small" id="debug-expire" type="button">Wygaś sesję</button>
+  </aside>
+
+  <script src="js/config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

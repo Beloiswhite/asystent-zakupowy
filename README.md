@@ -396,6 +396,12 @@ flowchart TD
 
 [Wersja PNG](docs/wariant-4-blad-systemu.png)
 
+## Interfejs graficzny
+
+Interfejs to aplikacja webowa w katalogu [`frontend/`](frontend/). Działa od razu w trybie demonstracyjnym, w którym odpowiedzi backendu są symulowane w przeglądarce: wystarczy otworzyć `frontend/index.html` (z `?debug=1` pojawia się panel symulacji błędów). Opis struktury, hierarchii wizualnej, zasad Gestalt, komponentów, stanów i integracji: [`docs/interfejs.md`](docs/interfejs.md).
+
+![Interfejs asystenta: rekomendacje](docs/interfejs/03-propozycje.png)
+
 ## Architektura i technologie
 
 | Warstwa | Technologia | Rola |
@@ -446,14 +452,16 @@ Pole `state` przyjmuje wartości:
 - `selected`: użytkownik wybrał produkt,
 - `ended`: rozmowa zakończona.
 
-Wybór produktu to to samo żądanie z polem `selected_product_id` zamiast `message`. Przycisk „Zakończ rozmowę” wywołuje `DELETE /api/session/{session_id}`. Gdy Ollama nie odpowiada mimo ponowień, backend zwraca HTTP 503 z treścią `{"error": "llm_unavailable"}`.
+Pola opcjonalne, z których korzysta interfejs: `missing` (brakujące parametry), `asking_about` (parametry, o które asystent właśnie pyta), `suggestions` (gotowe odpowiedzi), `selected_product`, `end_reason` (`user` lub `failed_attempts`) oraz w produktach `image`, `rating`, `features` i `category`. Wartość `"dowolny"` w `attributes` oznacza odpowiedź „nie wiem”. Szczegóły: [`docs/interfejs.md`](docs/interfejs.md#7-integracja-z-pozostałymi-modułami).
 
-### Planowana struktura repozytorium
+Wybór produktu to to samo żądanie z polem `selected_product_id` zamiast `message`. Przycisk „Zakończ rozmowę” wywołuje `DELETE /api/session/{session_id}`. Gdy Ollama nie odpowiada mimo ponowień, backend zwraca HTTP 503 z treścią `{"error": "llm_unavailable"}`, a dla wygasłej sesji HTTP 404 z treścią `{"error": "session_expired"}`.
+
+### Struktura repozytorium
 
 ```
 asystent-zakupowy/
 ├── README.md
-├── docs/                    schematy blokowe (PNG + źródła Mermaid)
+├── docs/                    schematy blokowe, opis i zrzuty interfejsu
 ├── backend/
 │   ├── app/
 │   │   ├── main.py          endpointy FastAPI                     (A)
@@ -466,10 +474,10 @@ asystent-zakupowy/
 │   │   └── categories.json                                         (B)
 │   ├── tests/                                                  (A + B)
 │   └── requirements.txt
-└── frontend/
-    ├── index.html                                                  (B)
-    ├── app.js                                                      (B)
-    └── style.css                                                   (B)
+└── frontend/                gotowy interfejs z symulacją backendu   (B)
+    ├── index.html
+    ├── css/style.css
+    └── js/                  config, api, mock-api, ui, app, voice, icons
 ```
 
 Każda osoba pracuje głównie we „własnych” plikach, więc konflikty przy scalaniu są rzadkie.
@@ -484,6 +492,8 @@ Każda osoba pracuje głównie we „własnych” plikach, więc konflikty przy 
 - [ ] Wybór trzech kategorii produktów i ich kluczowych parametrów (propozycja: słuchawki, buty sportowe, laptopy)
 
 ### Etap 1–2: równolegle
+
+- [x] Interfejs graficzny z symulacją backendu (zadania B4 i B5)
 
 | | Osoba A: mózg asystenta (LLM, dialog, API) | Osoba B: dane i interfejs (katalog, rekomendacje, frontend) |
 |---|---|---|
@@ -506,7 +516,11 @@ Każda osoba pracuje głównie we „własnych” plikach, więc konflikty przy 
 - Zmiany trafiają do `main` przez pull request, który przegląda druga osoba.
 - Zadania z tabeli są prowadzone jako GitHub Issues oznaczone etykietą `osoba-a` lub `osoba-b`.
 
-## Uruchomienie (w przygotowaniu)
+## Uruchomienie
+
+Sam interfejs w trybie demonstracyjnym: otwórz `frontend/index.html` w przeglądarce.
+
+Całość z backendem (w przygotowaniu):
 
 ```bash
 ollama pull qwen2.5:7b
@@ -515,4 +529,4 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Następnie otwórz `http://localhost:8000` w przeglądarce.
+Następnie ustaw `mode: 'api'` w `frontend/js/config.js` i otwórz `http://localhost:8000` w przeglądarce.
