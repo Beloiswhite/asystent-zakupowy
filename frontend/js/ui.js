@@ -373,6 +373,7 @@
     busy: STAGES.analyzing,
     listening: 'Nagrywam… mów teraz',
     transcribing: STAGES.transcribing,
+    speaking: 'Odtwarzam odpowiedź…',
     offline: 'Brak połączenia z serwerem',
     error: 'Asystent niedostępny',
     ended: 'Rozmowa zakończona',
@@ -396,6 +397,56 @@
     els.hint.hidden = ended;
     els.endedBar.hidden = !ended;
     els.endBtn.disabled = ended;
+  }
+
+  // ---------- odtwarzanie ----------
+
+  const SPEAK_LABELS = {
+    idle: ['Odsłuchaj', 'Odsłuchaj odpowiedź'],
+    loading: ['Przygotowuję…', 'Przygotowuję nagranie odpowiedzi'],
+    playing: ['Zatrzymaj', 'Zatrzymaj odtwarzanie'],
+    error: ['Odsłuchaj', 'Odtwarzanie się nie udało, spróbuj ponownie'],
+  };
+
+  function addSpeakButton(msg, onClick) {
+    const label = h('span', { text: SPEAK_LABELS.idle[0] });
+    const icon = h('span', { className: 'speak__icon', html: ICONS.speaker, attrs: { 'aria-hidden': 'true' } });
+    const button = h('button', {
+      className: 'speak', attrs: { type: 'button', 'aria-label': SPEAK_LABELS.idle[1] }, on: { click: onClick },
+    }, icon, label);
+    msg.meta.append(button);
+    return {
+      el: button,
+      setState(state) {
+        const [text, aria] = SPEAK_LABELS[state] || SPEAK_LABELS.idle;
+        label.textContent = text;
+        button.setAttribute('aria-label', aria);
+        button.dataset.state = state;
+        button.setAttribute('aria-busy', String(state === 'loading'));
+        icon.innerHTML = state === 'playing' ? ICONS.stop : ICONS.speaker;
+      },
+    };
+  }
+
+  function renderVoiceSettings({ voices, speeds, prefs, onChange }) {
+    const auto = document.getElementById('tts-auto');
+    const select = document.getElementById('tts-voice');
+    const speedBox = document.getElementById('tts-speed');
+    auto.checked = Boolean(prefs.auto);
+    select.replaceChildren(...voices.map((v) => h('option', { text: v.label, attrs: { value: v.id, selected: v.id === prefs.voice } })));
+    speedBox.querySelectorAll('label').forEach((n) => n.remove());
+    speeds.forEach((sp) => {
+      speedBox.append(h('label', { className: 'segmented__option' },
+        h('input', { attrs: { type: 'radio', name: 'tts-speed', value: String(sp.value), checked: sp.value === prefs.speed } }),
+        h('span', { text: sp.label })));
+    });
+    const read = () => ({
+      auto: auto.checked,
+      voice: select.value,
+      speed: Number((speedBox.querySelector('input:checked') || {}).value || 1),
+    });
+    [auto, select].forEach((el) => el.addEventListener('change', () => onChange(read())));
+    speedBox.addEventListener('change', () => onChange(read()));
   }
 
   // ---------- nagrywanie ----------
@@ -454,7 +505,7 @@
     init, els, h, STAGES, formatPrice, valueLabel, labelOf, CATEGORY_LABELS,
     addMessage, markUnsent, addActions, addTyping, addDivider, clearLog,
     addProducts, addSelection, renderSuggestions, setSuggestionsDisabled,
-    renderReceipt, resetReceiptMemory, setStatus, setHint, setEnded, setRecording, setRecordingTime, setLevel,
+    renderReceipt, resetReceiptMemory, addSpeakButton, renderVoiceSettings, setStatus, setHint, setEnded, setRecording, setRecordingTime, setLevel,
     autosize, scrollToLatest,
   };
 })();

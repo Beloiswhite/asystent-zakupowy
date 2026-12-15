@@ -53,7 +53,15 @@
       <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
     </svg>`;
 
-  const ICONS = { logo, mic, stop, alert, info, check };
+  const speaker = `
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>
+      <path d="M15.5 9a4.2 4.2 0 0 1 0 6"/>
+      <path d="M18.3 6.5a8 8 0 0 1 0 11"/>
+    </svg>`;
+
+  const ICONS = { logo, mic, stop, speaker, alert, info, check };
 
   // Kolory produktów używane w ilustracjach.
   const COLORS = {
