@@ -120,6 +120,8 @@
   ];
   const NO_KNOWLEDGE = 'Nie mam tej informacji w bazie wiedzy. Mogę pomóc w wyborze słuchawek, butów sportowych lub laptopa albo odpowiedzieć na pytania o dostawę, zwroty, gwarancję i płatności.';
 
+  // Pytanie bez związku z zakupami (np. o pogodę) to prośba spoza zakresu, a nie pytanie do bazy wiedzy.
+  const SHOPPING_WORDS = /sklep|zamówien|produkt|towar|cen[aęy]|koszt|płac|dostaw|zwrot|gwaranc|ekran|bateri|wag[aię]|waż|model|rozmiar|kolor|salon|obsług|rabat|promocj/;
   const isQuestion = (raw, t) => /\?\s*$/.test(raw) || /^(czym|czy|jak|jaki|jaka|jakie|ile|co|kiedy|gdzie|dlaczego|który|która|które)\b/.test(t);
 
   const MAX_QUESTIONS = 3;
@@ -392,7 +394,8 @@
       if (isQuestion(message.trim(), t)) {
         const entry = KNOWLEDGE.find((k) => k.re.test(t));
         const looksLikeSearch = detectCategory(t) && /szuka|chc[ęe]|macie|w ofercie|polec|pokaż|potrzebuj|do \d/.test(t);
-        if (entry || !looksLikeSearch) {
+        const aboutShopping = detectCategory(t) || SHOPPING_WORDS.test(t);
+        if (entry || (aboutShopping && !looksLikeSearch)) {
           onStatus('retrieving');
           await wait();
           s.failed = 0;
