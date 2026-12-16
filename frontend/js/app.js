@@ -59,8 +59,60 @@
     server: 'Błąd serwera przy rozpoznawaniu mowy. Spróbuj ponownie.',
   };
 
+  const TTS_ERRORS = {
+    tts_unavailable: 'Synteza mowy jest chwilowo niedostępna. Odpowiedź możesz przeczytać w rozmowie.',
+    text_too_long: 'Ta odpowiedź jest za długa, żeby przeczytać ją na głos.',
+    text_empty: 'Ta wiadomość nie ma tekstu do przeczytania.',
+    network: 'Brak połączenia z serwerem, odpowiedź nie została odczytana.',
+    timeout: 'Przygotowanie nagrania trwało zbyt długo. Spróbuj ponownie.',
+    server: 'Błąd serwera przy syntezie mowy. Spróbuj ponownie.',
+    blocked: 'Przeglądarka zablokowała automatyczne odtwarzanie. Naciśnij „Odsłuchaj” przy odpowiedzi.',
+    playback: 'Nie udało się odtworzyć nagrania. Spróbuj ponownie.',
+  };
+
+  const PREFS_KEY = 'asystent-zakupowy:glos';
+
   let els;
   let recorder = null;
+  let player = null;
+  let prefs = loadPrefs();
+  const spoken = new Map();      // id wiadomości -> { text, control }
+  const speechCache = new Map(); // głos|tempo|tekst -> źródło dźwięku
+  let speakToken = 0;
+  let messageSeq = 0;
+
+  function loadPrefs() {
+    const defaults = { auto: false, voice: cfg.ttsVoices[0].id, speed: 1.0 };
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) || 'null');
+      if (!saved) return defaults;
+      return {
+        auto: Boolean(saved.auto),
+        voice: cfg.ttsVoices.some((v) => v.id === saved.voice) ? saved.voice : defaults.voice,
+        speed: cfg.ttsSpeeds.some((sp) => sp.value === saved.speed) ? saved.speed : defaults.speed,
+      };
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  function savePrefs() {
+    try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) { /* tryb prywatny itp. */ }
+  }
+
+  // Wiadomość asystenta; każda poza komunikatami o błędach dostaje przycisk „Odsłuchaj”.
+  function addAssistant(opts) {
+    const msg = UI.addMessage(Object.assign({ role: 'assistant' }, opts));
+    const text = [opts.title, opts.text].filter(Boolean).join('. ');
+    if (text && opts.kind !== 'error') {
+      messageSeq += 1;
+      const id = `m${messageSeq}`;
+      const control = UI.addSpeakButton(msg, () => toggleSpeak(id));
+      spoken.set(id, { text, control });
+      msg.speakId = id;
+    }
+    return msg;
+  }
 
   const newId = () => {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) { /* brak bezpiecznego kontekstu */ }
@@ -95,6 +147,8 @@
   // ---------- start i koniec rozmowy ----------
 
   function startConversation({ keepLog = false } = {}) {
+    stopSpeaking();
+    if (!keepLog) spoken.clear();
     if (state.sessionId && !state.ended) api.endSession(state.sessionId).catch(() => {});
     if (state.productsView) state.productsView.retire();
 
@@ -111,7 +165,7 @@
     renderReceipt();
     UI.setEnded(false);
     UI.setHint('');
-    UI.addMessage({ role: 'assistant', text: GREETING });
+    addAssistant({ text: GREETING });
     UI.renderSuggestions(STARTERS, pickSuggestion);
     UI.setStatus(state.baseStatus);
     updateComposer();
@@ -140,8 +194,10 @@
       const summary = requirementsSummary();
       text = summary ? `Zakończono rozmowę. Zebrane wymagania: ${summary}.` : 'Zakończono rozmowę.';
     }
-    UI.addMessage({ role: 'assistant', text });
+    stopSpeaking();
+    const farewell = addAssistant({ text });
     enterEnded();
+    autoRead(farewell);
   }
 
   // ---------- okno potwierdzenia ----------
@@ -198,6 +254,7 @@
   }
 
   async function run(action) {
+    stopSpeaking();
     retirePendingError();
     setBusy(true);
     UI.setStatus('busy');
@@ -257,6 +314,10 @@
 
   // ---------- odpowiedzi ----------
 
+  function autoRead(msg) {
+    if (prefs.auto && msg && msg.speakId) speak(msg.speakId);
+  }
+
   function handleResponse(r) {
     // po zakończeniu backend czyści sesję, ale paragon pokazuje ostatni stan wymagań
     if (r.state !== 'ended') state.requirements = r.requirements;
@@ -265,10 +326,12 @@
 
     let suggestions = r.suggestions;
     let msg;
+    let reply;
 
     switch (r.state) {
       case 'recommending': {
-        msg = UI.addMessage({ role: 'assistant', text: r.reply });
+        msg = addAssistant({ text: r.reply });
+        reply = msg;
         if (state.productsView) state.productsView.retire();
         state.found = r.products.length;
         state.selected = null;
@@ -277,19 +340,20 @@
       }
       case 'no_results':
         state.found = 0;
-        UI.addMessage({ role: 'assistant', kind: 'warn', text: r.reply });
+        reply = addAssistant({ kind: 'warn', text: r.reply });
         break;
       case 'out_of_scope':
-        UI.addMessage({ role: 'assistant', kind: 'hint', text: r.reply });
+        reply = addAssistant({ kind: 'hint', text: r.reply });
         break;
       case 'selected': {
-        msg = UI.addMessage({ role: 'assistant', text: r.reply });
+        msg = addAssistant({ text: r.reply });
+        reply = msg;
         state.selected = r.selected_product;
         if (r.selected_product) {
           UI.addSelection(msg.body, r.selected_product);
           if (state.productsView) state.productsView.markSelected(r.selected_product.id);
         }
-        const next = UI.addMessage({ role: 'assistant', text: 'Szukasz czegoś jeszcze?' });
+        const next = addAssistant({ text: 'Szukasz czegoś jeszcze?' });
         const row = UI.addActions(next.body, [
           { label: 'Nowe wyszukiwanie', primary: true, onClick: () => { row.querySelectorAll('button').forEach((b) => { b.disabled = true; }); startConversation({ keepLog: true }); } },
           { label: 'Zakończ', onClick: () => { row.querySelectorAll('button').forEach((b) => { b.disabled = true; }); finish('done'); } },
@@ -298,15 +362,17 @@
         break;
       }
       case 'ended':
-        UI.addMessage({ role: 'assistant', kind: r.end_reason === 'failed_attempts' ? 'warn' : 'normal', text: r.reply });
+        reply = addAssistant({ kind: r.end_reason === 'failed_attempts' ? 'warn' : 'normal', text: r.reply });
         enterEnded(r.end_reason === 'failed_attempts' ? 'Wyszukiwanie przerwane' : undefined);
+        autoRead(reply);
         return;
       default:
-        UI.addMessage({ role: 'assistant', text: r.reply });
+        reply = addAssistant({ text: r.reply });
     }
 
     UI.renderSuggestions(suggestions, pickSuggestion);
     renderReceipt();
+    autoRead(reply);
   }
 
   function handleError(err, action) {
@@ -327,7 +393,7 @@
     state.baseStatus = copy.status;
     UI.renderSuggestions([]);
     UI.setStatus(copy.status);
-    const m = UI.addMessage({ role: 'assistant', kind: 'error', title: copy.title, text: copy.text });
+    const m = addAssistant({ kind: 'error', title: copy.title, text: copy.text });
     UI.addActions(m.body, [
       { label: 'Spróbuj ponownie', primary: true, onClick: () => { m.li.remove(); state.pendingError = null; run(action); } },
       { label: 'Zakończ rozmowę', onClick: askToEnd },
@@ -370,10 +436,72 @@
     });
   }
 
+  // ---------- głos: odtwarzanie odpowiedzi ----------
+
+  function stopSpeaking() {
+    speakToken += 1;
+    spoken.forEach((rec) => { if (rec.control.el.dataset.state === 'loading') rec.control.setState('idle'); });
+    if (player) player.stop();
+  }
+
+  function toggleSpeak(id) {
+    if (player && player.currentId === id) { stopSpeaking(); return; }
+    speak(id);
+  }
+
+  async function speak(id) {
+    const rec = spoken.get(id);
+    if (!rec || !player) return;
+    stopSpeaking();
+    const myToken = speakToken;
+    rec.control.setState('loading');
+    const key = `${prefs.voice}|${prefs.speed}|${rec.text}`;
+    try {
+      let source = speechCache.get(key);
+      if (!source) {
+        const result = await api.synthesize({ text: rec.text, voice: prefs.voice, speed: prefs.speed });
+        source = result.audio_url ? { url: result.audio_url } : result.speech ? { speech: result.speech } : null;
+        if (!source) throw new window.ApiError('tts_unavailable');
+        speechCache.set(key, source);
+      }
+      if (myToken !== speakToken) return;
+      await player.play(source, id);
+    } catch (err) {
+      if (myToken !== speakToken) return;
+      rec.control.setState('error');
+      UI.setHint(TTS_ERRORS[err.type] || TTS_ERRORS.server, 'error', 'voice');
+    }
+  }
+
+  function bindPlayer() {
+    player = window.AppPlayer.createPlayer({
+      onState: (playerState, id) => {
+        const rec = spoken.get(id);
+        if (rec) rec.control.setState(playerState);
+        if (playerState === 'playing') UI.setStatus('speaking');
+        else restoreStatus();
+      },
+      onError: (code) => UI.setHint(TTS_ERRORS[code] || TTS_ERRORS.playback, 'error', 'voice'),
+    });
+    UI.renderVoiceSettings({
+      voices: cfg.ttsVoices,
+      speeds: cfg.ttsSpeeds,
+      prefs,
+      onChange: (next) => {
+        const turnedOff = prefs.auto && !next.auto;
+        prefs = next;
+        savePrefs();
+        if (turnedOff) stopSpeaking();
+      },
+    });
+  }
+
   // ---------- głos: nagrywanie i rozpoznawanie mowy ----------
 
   function restoreStatus() {
     if (state.busy) return;
+    if (state.recording) { UI.setStatus('listening'); return; }
+    if (player && player.currentId !== null) { UI.setStatus('speaking'); return; }
     UI.setStatus(state.ended ? 'ended' : state.baseStatus);
   }
 
@@ -452,6 +580,7 @@
     els.mic.addEventListener('click', () => {
       if (recorder.active) { recorder.stop(); return; }
       if (state.busy || state.ended || state.transcribing) return;
+      stopSpeaking();
       recorder.start();
     });
     els.recCancel.addEventListener('click', () => recorder.cancel());
@@ -459,6 +588,8 @@
       if (e.key === 'Escape' && recorder.active) {
         e.preventDefault();
         recorder.cancel();
+      } else if (e.key === 'Escape' && player && player.currentId !== null && !document.querySelector('dialog[open]')) {
+        stopSpeaking();
       }
     });
   }
@@ -481,7 +612,7 @@
 
   // Który moduł w trybie symulacji obsługuje dany przełącznik panelu testowego.
   const DEBUG_SCOPE = {
-    failNetwork: ['chat', 'stt'], failLlm: ['chat'], failStt: ['stt'], noSpeech: ['stt'], slow: ['chat', 'stt'],
+    failNetwork: ['chat', 'stt', 'tts'], failLlm: ['chat'], failStt: ['stt'], noSpeech: ['stt'], failTts: ['tts'], slow: ['chat', 'stt', 'tts'],
   };
   const MODULE_NAMES = { chat: 'czat', stt: 'rozpoznawanie mowy', tts: 'synteza mowy' };
 
@@ -529,6 +660,7 @@
     UI.init();
     els = UI.els;
     bindComposer();
+    bindPlayer();
     bindVoice();
     bindChrome();
     bindDebug();

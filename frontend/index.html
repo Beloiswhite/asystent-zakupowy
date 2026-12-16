@@ -73,6 +73,21 @@
         </button>
         <div class="side__body" id="side-body">
           <div class="receipt" id="receipt"></div>
+          <section class="voice-panel" aria-labelledby="voice-panel-title">
+            <h2 class="voice-panel__title" id="voice-panel-title">Głos asystenta</h2>
+            <label class="toggle">
+              <input type="checkbox" id="tts-auto" role="switch">
+              <span class="toggle__track" aria-hidden="true"></span>
+              <span>Czytaj odpowiedzi na głos</span>
+            </label>
+            <label class="field">
+              <span class="field__label">Głos</span>
+              <select class="field__select" id="tts-voice"></select>
+            </label>
+            <fieldset class="segmented" id="tts-speed">
+              <legend class="field__label">Tempo</legend>
+            </fieldset>
+          </section>
           <button class="btn btn--quiet-danger side__end" id="end-btn" type="button">Zakończ rozmowę</button>
         </div>
       </aside>
@@ -97,6 +112,7 @@
     <label><input type="checkbox" data-debug="failLlm"> Model językowy niedostępny</label>
     <label><input type="checkbox" data-debug="failStt"> Rozpoznawanie mowy niedostępne</label>
     <label><input type="checkbox" data-debug="noSpeech"> Brak mowy w nagraniu</label>
+    <label><input type="checkbox" data-debug="failTts"> Synteza mowy niedostępna</label>
     <label><input type="checkbox" data-debug="slow"> Wolna odpowiedź (4 s)</label>
     <button class="btn btn--ghost btn--small" id="debug-expire" type="button">Wygaś sesję</button>
     <button class="btn btn--ghost btn--small" id="debug-download" type="button" disabled>Pobierz ostatnie nagranie</button>
@@ -107,6 +123,7 @@
   <script src="js/mock-api.js"></script>
   <script src="js/api.js"></script>
   <script src="js/recorder.js"></script>
+  <script src="js/player.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -7,9 +7,10 @@
  *   selectProduct({ sessionId, productId }, opts) -> Promise<ChatResponse>
  *   endSession(sessionId)                         -> Promise<void>
  *   transcribe(blob, opts)                        -> Promise<SttResponse>
+ *   synthesize({ text, voice, speed })            -> Promise<{ audio_url, duration_s, cached, speech }>
  * opts.onStatus(stage) informuje o etapie pracy: 'analyzing' | 'searching' | 'writing' | 'retrying' | 'transcribing'.
  *
- * Każdy moduł (czat, STT) może mieć inny tryb: create() składa jednego klienta z części
+ * Każdy moduł (czat, STT, TTS) może mieć inny tryb: create() składa jednego klienta z części
  * pochodzących z backendu i z symulacji, zgodnie z APP_CONFIG.modes.
  *
  * Każdy błąd jest zamieniany na ApiError z typem z kontraktu API albo jednym z ogólnych:
@@ -65,6 +66,17 @@
       confidence: typeof d.confidence === 'number' ? d.confidence : null,
       duration_s: d.duration_s ?? null,
       processing_ms: d.processing_ms ?? null,
+    };
+  }
+
+  // audio_url to plik z backendu; speech to tekst dla syntezatora przeglądarki (tylko symulacja).
+  function normalizeSpeech(data) {
+    const d = data || {};
+    return {
+      audio_url: typeof d.audio_url === 'string' && d.audio_url ? d.audio_url : null,
+      duration_s: d.duration_s ?? null,
+      cached: Boolean(d.cached),
+      speech: d.speech || null,
     };
   }
 
@@ -128,6 +140,9 @@
         form.append('audio', blob, `nagranie.${extensionFor(blob.type || '')}`);
         return request('/stt', { form, timeoutMs: cfg.sttTimeoutMs, fallback: 'stt_unavailable' });
       },
+      async synthesize({ text, voice, speed }) {
+        return request('/tts', { json: { text, voice, speed }, timeoutMs: cfg.ttsTimeoutMs, fallback: 'tts_unavailable' });
+      },
     };
   }
 
@@ -149,6 +164,7 @@
     const pick = (name) => (cfg.modes[name] === 'api' ? http : mock);
     const chat = pick('chat');
     const stt = pick('stt');
+    const tts = pick('tts');
     const anyApi = Object.values(cfg.modes).includes('api');
 
     return {
@@ -158,6 +174,7 @@
       selectProduct: wrap(chat.selectProduct, normalizeResponse),
       endSession: (id) => chat.endSession(id),
       transcribe: wrap(stt.transcribe, normalizeTranscript),
+      synthesize: wrap(tts.synthesize, normalizeSpeech),
       async health() {
         try {
           return await (anyApi ? http : mock).health();
@@ -172,5 +189,5 @@
   }
 
   window.ApiError = ApiError;
-  window.AppApi = { create, normalizeResponse, normalizeTranscript };
+  window.AppApi = { create, normalizeResponse, normalizeTranscript, normalizeSpeech };
 })();

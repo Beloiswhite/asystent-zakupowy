@@ -25,6 +25,18 @@ window.APP_CONFIG = {
   sttTimeoutMs: 60000,
   ttsTimeoutMs: 30000,
 
+  // Głosy Piper dostępne w backendzie (L7-A1) i tempo mowy (parametr speed w /api/tts).
+  ttsVoices: [
+    { id: 'pl_PL-gosia-medium', label: 'Gosia (głos kobiecy)' },
+    { id: 'pl_PL-darkman-medium', label: 'Darkman (głos męski)' },
+  ],
+  ttsSpeeds: [
+    { value: 0.85, label: 'Wolniej' },
+    { value: 1.0, label: 'Normalnie' },
+    { value: 1.15, label: 'Szybciej' },
+  ],
+  maxTtsChars: 1000,
+
   maxMessageLength: 500,
   counterVisibleFrom: 400,
 

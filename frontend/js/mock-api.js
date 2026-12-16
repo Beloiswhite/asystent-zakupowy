@@ -318,7 +318,7 @@
   // ---------- klient ----------
 
   function createMockApi(cfg) {
-    const debug = { failNetwork: false, failLlm: false, slow: false, failStt: false, noSpeech: false };
+    const debug = { failNetwork: false, failLlm: false, slow: false, failStt: false, noSpeech: false, failTts: false };
     let sttTurn = 0;
     const wait = () => {
       const [min, max] = cfg.mockDelayMs;
@@ -450,6 +450,16 @@
       return { text, language: 'pl', confidence: 0.93, duration_s: null, processing_ms: 600 };
     }
 
+    // Symulacja syntezy mowy: zamiast pliku WAV zwraca tekst dla syntezatora przeglądarki.
+    async function synthesize({ text, speed }) {
+      await new Promise((r) => setTimeout(r, debug.slow ? 2000 : 150));
+      if (debug.failNetwork) throw new window.ApiError('network');
+      if (debug.failTts) throw new window.ApiError('tts_unavailable', 'Model syntezy mowy nie jest załadowany.');
+      if (!text || !text.trim()) throw new window.ApiError('text_empty', 'Brak tekstu do przeczytania.');
+      if (text.length > (cfg.maxTtsChars || 1000)) throw new window.ApiError('text_too_long', 'Tekst jest za długi.');
+      return { audio_url: null, duration_s: null, cached: false, speech: { text, rate: speed || 1 } };
+    }
+
     async function health() {
       if (debug.failNetwork) throw new window.ApiError('network');
       return { ok: true };
@@ -460,7 +470,7 @@
       if (s) s.lastActivity = 0;
     }
 
-    return { kind: 'mock', sendMessage, selectProduct, endSession, transcribe, health, debug, expireSession };
+    return { kind: 'mock', sendMessage, selectProduct, endSession, transcribe, synthesize, health, debug, expireSession };
   }
 
   window.createMockApi = createMockApi;
