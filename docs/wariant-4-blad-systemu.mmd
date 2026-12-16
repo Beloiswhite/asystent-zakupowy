@@ -1,29 +1,49 @@
 flowchart TD
     START(["Start:<br/>użytkownik otwiera stronę asystenta"])
     GREET[/"Asystent wita się<br/>i pyta, czego szukasz"/]
-    IN[/"Użytkownik wysyła wiadomość"/]
+    MIC{"Czy użytkownik<br/>nagrywa wiadomość<br/>głosową?"}
+    REC[/"Użytkownik nagrywa<br/>wypowiedź"/]
+    STTCALL["Frontend wysyła nagranie<br/>do /api/stt"]
+    DSTT{"Czy rozpoznawanie<br/>mowy działa?"}
+    STTERR[/"Komunikat: „Rozpoznawanie mowy<br/>niedostępne, wpisz wiadomość”"/]
+    IN[/"Użytkownik wpisuje<br/>lub sprawdza wiadomość"/]
     SEND["Frontend wysyła żądanie<br/>i pokazuje „Asystent pisze…”"]
     B{"Czy backend<br/>odpowiada?"}
     NET[/"Komunikat: „Brak połączenia<br/>z serwerem”"/]
     CALL["Backend wysyła zapytanie<br/>do Ollama (limit 30 s)"]
     O{"Czy model<br/>odpowiedział w czasie<br/>poprawnym JSON-em?"}
-    W1>"Dalsza analiza<br/>(wariant 1)"]
     L{"Czy wykonano już<br/>2 ponowienia?"}
     RETRY["Ponowienie zapytania<br/>z informacją o błędzie"]
     LOG["Zapis błędu w logach"]
     ERR[/"Komunikat: „Asystent jest chwilowo<br/>niedostępny”, historia zachowana"/]
     R{"Czy użytkownik<br/>klika „Spróbuj<br/>ponownie”?"}
     K(["Koniec: przerwanie<br/>z przyczyn technicznych"])
+    ANSW[/"Odpowiedź asystenta<br/>w oknie rozmowy"/]
+    TTSD{"Czy włączono<br/>czytanie<br/>na głos?"}
+    TTSCALL["Frontend wysyła tekst<br/>do /api/tts"]
+    DTTS{"Czy synteza mowy<br/>się udała?"}
+    TTSERR[/"Komunikat: „Synteza mowy niedostępna”,<br/>odpowiedź zostaje jako tekst"/]
+    PLAY["Odtworzenie<br/>odpowiedzi"]
+    W1>"Dalsza rozmowa<br/>(wariant 1)"]
 
-    START --> GREET --> IN --> SEND --> B
+    START --> GREET --> MIC
+    MIC -- Tak --> REC --> STTCALL --> DSTT
+    DSTT -- Nie --> STTERR --> IN
+    DSTT -- Tak --> IN
+    MIC -- Nie --> IN
+    IN --> SEND --> B
     B -- Nie --> NET --> R
     B -- Tak --> CALL --> O
-    O -. Tak .-> W1
     O -- Nie --> L
-    L -- Nie --> RETRY --> CALL
     L -- Tak --> LOG --> ERR --> R
+    L -- Nie --> RETRY --> CALL
     R -- Tak --> SEND
     R -- Nie --> K
+    O -- Tak --> ANSW --> TTSD
+    TTSD -- Tak --> TTSCALL --> DTTS
+    DTTS -- Nie --> TTSERR -.-> W1
+    DTTS -- Tak --> PLAY -.-> W1
+    TTSD -. Nie .-> W1
 
     classDef term fill:#F6B26B,stroke:#B45F06,stroke-width:2px,color:#000
     classDef proc fill:#CFE2F3,stroke:#3D85C6,stroke-width:2px,color:#000
@@ -34,8 +54,8 @@ flowchart TD
     classDef ref fill:#EEEEEE,stroke:#999999,stroke-width:1px,stroke-dasharray:5 5,color:#555
 
     class START,K term
-    class SEND,CALL,RETRY,LOG proc
-    class GREET,IN io
-    class B,O,L,R dec
-    class NET,ERR err
+    class STTCALL,SEND,CALL,RETRY,LOG,TTSCALL,PLAY proc
+    class GREET,REC,IN,ANSW io
+    class MIC,DSTT,B,O,L,R,TTSD,DTTS dec
+    class STTERR,NET,ERR,TTSERR err
     class W1 ref
