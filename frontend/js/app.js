@@ -6,14 +6,11 @@
   'use strict';
 
   const cfg = window.APP_CONFIG;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('mode') === 'api' || params.get('mode') === 'mock') cfg.mode = params.get('mode');
-
   const UI = window.AppUI;
   const api = window.AppApi.create(cfg);
-  const READY = cfg.mode === 'mock' ? 'demo' : 'ready';
+  const READY = cfg.modes.chat === 'mock' ? 'demo' : 'ready';
 
-  const GREETING = 'Cześć! Pomogę Ci wybrać słuchawki, buty sportowe albo laptopa. Napisz, czego szukasz i ile chcesz wydać.';
+  const GREETING = 'Cześć! Pomogę Ci wybrać słuchawki, buty sportowe albo laptopa. Napisz albo powiedz, czego szukasz i ile chcesz wydać.';
   const STARTERS = ['Słuchawki do 200 zł', 'Buty do biegania, rozmiar 42', 'Laptop do nauki do 3000 zł'];
 
   const ERRORS = {
@@ -36,10 +33,34 @@
     selected: null,
     productsView: null,
     pendingError: null,
+    recording: false,
+    transcribing: false,
+    lastRecording: null,
+  };
+
+  const MIC_ERRORS = {
+    unsupported: 'Ta przeglądarka nie obsługuje nagrywania. Wpisz wiadomość w polu tekstowym.',
+    permission_denied: 'Brak zgody na mikrofon. Zezwól na dostęp w ustawieniach przeglądarki albo wpisz wiadomość.',
+    no_microphone: 'Nie znaleziono mikrofonu. Podłącz mikrofon albo wpisz wiadomość.',
+    microphone_busy: 'Mikrofon jest używany przez inny program. Zamknij go i spróbuj ponownie.',
+    too_short: 'Nagranie było za krótkie. Naciśnij mikrofon, powiedz całe zdanie i naciśnij go ponownie.',
+    too_large: 'Nagranie jest za duże. Powiedz krócej, maksymalnie 30 sekund.',
+    recording_failed: 'Nagrywanie się nie udało. Spróbuj ponownie albo wpisz wiadomość.',
+  };
+
+  const STT_ERRORS = {
+    no_speech: 'Nie usłyszałem mowy. Mów bliżej mikrofonu i spróbuj ponownie.',
+    audio_too_short: 'Nagranie było za krótkie. Powiedz całe zdanie.',
+    audio_too_long: 'Nagranie jest za długie. Zmieść się w 30 sekundach.',
+    audio_invalid: 'Nie udało się odczytać nagrania. Nagraj je jeszcze raz.',
+    stt_unavailable: 'Rozpoznawanie mowy jest chwilowo niedostępne. Wpisz wiadomość w polu tekstowym.',
+    network: 'Brak połączenia z serwerem, nagranie nie zostało rozpoznane. Spróbuj ponownie albo wpisz wiadomość.',
+    timeout: 'Rozpoznawanie trwało zbyt długo. Nagraj krótszą wiadomość albo ją wpisz.',
+    server: 'Błąd serwera przy rozpoznawaniu mowy. Spróbuj ponownie.',
   };
 
   let els;
-  let voice = null;
+  let recorder = null;
 
   const newId = () => {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) { /* brak bezpiecznego kontekstu */ }
@@ -100,7 +121,7 @@
   function enterEnded(statusText) {
     state.ended = true;
     state.busy = false;
-    if (voice && voice.active) voice.stop();
+    if (recorder && recorder.active) recorder.cancel();
     if (state.productsView) state.productsView.retire();
     UI.renderSuggestions([]);
     UI.setEnded(true);
@@ -163,6 +184,7 @@
   // ---------- wysyłanie ----------
 
   function setBusy(busy) {
+    if (busy && recorder && recorder.active) recorder.cancel();
     state.busy = busy;
     UI.setSuggestionsDisabled(busy);
     if (state.productsView) state.productsView.setLocked(busy);
@@ -318,12 +340,14 @@
   function updateComposer() {
     const raw = els.input.value;
     const over = raw.length > cfg.maxMessageLength;
-    els.send.disabled = state.busy || state.ended || !raw.trim() || over;
+    const voiceBusy = state.recording || state.transcribing;
+    els.send.disabled = state.busy || state.ended || voiceBusy || !raw.trim() || over;
+    els.mic.disabled = state.busy || state.ended || state.transcribing;
     if (over) {
-      UI.setHint(`Wiadomość jest za długa: ${raw.length} z ${cfg.maxMessageLength} znaków. Skróć ją, żeby wysłać.`, 'error');
+      UI.setHint(`Wiadomość jest za długa: ${raw.length} z ${cfg.maxMessageLength} znaków. Skróć ją, żeby wysłać.`, 'error', 'length');
     } else if (raw.length >= cfg.counterVisibleFrom) {
-      UI.setHint(`${raw.length} z ${cfg.maxMessageLength} znaków`, 'muted');
-    } else if (els.hint.dataset.tone === 'error' || els.hint.dataset.tone === 'muted') {
+      UI.setHint(`${raw.length} z ${cfg.maxMessageLength} znaków`, 'muted', 'length');
+    } else if (els.hint.dataset.source === 'length') {
       UI.setHint('');
     }
   }
@@ -335,6 +359,7 @@
     });
     els.input.addEventListener('input', () => {
       UI.autosize();
+      if (els.hint.dataset.source === 'voice') UI.setHint('');
       updateComposer();
     });
     els.input.addEventListener('keydown', (e) => {
@@ -345,33 +370,97 @@
     });
   }
 
-  // ---------- głos ----------
+  // ---------- głos: nagrywanie i rozpoznawanie mowy ----------
+
+  function restoreStatus() {
+    if (state.busy) return;
+    UI.setStatus(state.ended ? 'ended' : state.baseStatus);
+  }
+
+  function setVoiceMode(mode) {
+    state.recording = mode === 'recording';
+    state.transcribing = mode === 'transcribing';
+    UI.setRecording(mode, { maxMs: cfg.maxRecordingMs });
+    UI.setSuggestionsDisabled(mode !== 'idle' || state.busy);
+    updateComposer();
+  }
+
+  function insertTranscript(text) {
+    const current = els.input.value.trim();
+    els.input.value = current ? `${current} ${text}` : text;
+    UI.autosize();
+    updateComposer();
+    els.input.focus();
+    const end = els.input.value.length;
+    els.input.setSelectionRange(end, end);
+  }
+
+  async function transcribe(blob) {
+    setVoiceMode('transcribing');
+    UI.setStatus('transcribing');
+    try {
+      const result = await api.transcribe(blob);
+      if (!result.text) {
+        UI.setHint(STT_ERRORS.no_speech, 'error', 'voice');
+        return;
+      }
+      insertTranscript(result.text);
+      const unsure = result.confidence != null && result.confidence < 0.6;
+      UI.setHint(unsure
+        ? 'Rozpoznanie może być niedokładne. Popraw tekst, jeśli trzeba, i naciśnij „Wyślij”.'
+        : 'Sprawdź rozpoznany tekst i naciśnij „Wyślij”.', unsure ? 'warn' : 'info', 'voice');
+    } catch (err) {
+      UI.setHint(STT_ERRORS[err.type] || STT_ERRORS.server, 'error', 'voice');
+    } finally {
+      setVoiceMode('idle');
+      restoreStatus();
+    }
+  }
 
   function bindVoice() {
-    voice = window.AppVoice.createVoiceInput({
+    if (!window.AppRecorder.supported) return;
+    recorder = window.AppRecorder.createRecorder({
+      minMs: cfg.minRecordingMs,
+      maxMs: cfg.maxRecordingMs,
+      maxBytes: cfg.maxRecordingBytes,
       onStart: () => {
-        UI.setMicActive(true);
+        setVoiceMode('recording');
         UI.setStatus('listening');
-        UI.setHint('');
+        UI.setHint('Mów teraz. Naciśnij przycisk ponownie, żeby zakończyć, albo Esc, żeby anulować.', 'muted', 'voice');
       },
-      onText: (text) => {
-        els.input.value = text;
-        UI.autosize();
-        updateComposer();
+      onTick: (ms) => UI.setRecordingTime(ms),
+      onLevel: (level) => UI.setLevel(level),
+      onCancel: () => {
+        setVoiceMode('idle');
+        restoreStatus();
+        UI.setHint('Nagrywanie anulowane.', 'muted', 'voice');
       },
-      onEnd: () => {
-        UI.setMicActive(false);
-        if (!state.busy) UI.setStatus(state.ended ? 'ended' : state.baseStatus);
-        if (els.input.value.trim()) {
-          UI.setHint('Sprawdź tekst i naciśnij „Wyślij”.', 'info');
-          els.input.focus();
-        }
+      onError: (code) => {
+        setVoiceMode('idle');
+        restoreStatus();
+        UI.setHint(MIC_ERRORS[code] || MIC_ERRORS.recording_failed, 'error', 'voice');
       },
-      onError: (text) => UI.setHint(text, 'error'),
+      onStop: ({ blob }) => {
+        state.lastRecording = blob;
+        const download = document.getElementById('debug-download');
+        if (download) download.disabled = false;
+        transcribe(blob);
+      },
     });
-    if (!voice) return;
+
     els.mic.hidden = false;
-    els.mic.addEventListener('click', () => (voice.active ? voice.stop() : voice.start()));
+    els.mic.addEventListener('click', () => {
+      if (recorder.active) { recorder.stop(); return; }
+      if (state.busy || state.ended || state.transcribing) return;
+      recorder.start();
+    });
+    els.recCancel.addEventListener('click', () => recorder.cancel());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && recorder.active) {
+        e.preventDefault();
+        recorder.cancel();
+      }
+    });
   }
 
   // ---------- pozostałe elementy ----------
@@ -390,14 +479,40 @@
     });
   }
 
+  // Który moduł w trybie symulacji obsługuje dany przełącznik panelu testowego.
+  const DEBUG_SCOPE = {
+    failNetwork: ['chat', 'stt'], failLlm: ['chat'], failStt: ['stt'], noSpeech: ['stt'], slow: ['chat', 'stt'],
+  };
+  const MODULE_NAMES = { chat: 'czat', stt: 'rozpoznawanie mowy', tts: 'synteza mowy' };
+
   function bindDebug() {
-    if (!params.has('debug') || api.kind !== 'mock') return;
+    if (!cfg.debug) return;
     const panel = document.getElementById('debug-panel');
     panel.hidden = false;
+    document.getElementById('debug-modes').textContent = Object.entries(api.modes)
+      .map(([name, mode]) => `${MODULE_NAMES[name] || name}: ${mode === 'api' ? 'backend' : 'symulacja'}`).join(', ');
+
     panel.querySelectorAll('[data-debug]').forEach((box) => {
+      const scope = DEBUG_SCOPE[box.dataset.debug] || [];
+      box.disabled = !scope.some((name) => api.modes[name] === 'mock');
       box.addEventListener('change', () => { api.debug[box.dataset.debug] = box.checked; });
     });
-    document.getElementById('debug-expire').addEventListener('click', () => api.expireSession(state.sessionId));
+    const expire = document.getElementById('debug-expire');
+    expire.disabled = api.modes.chat !== 'mock';
+    expire.addEventListener('click', () => api.expireSession(state.sessionId));
+
+    // Zapis nagrania na dysk: przydatne do zbierania nagrań testowych dla rozpoznawania mowy.
+    document.getElementById('debug-download').addEventListener('click', () => {
+      if (!state.lastRecording) return;
+      const ext = /ogg/.test(state.lastRecording.type) ? 'ogg' : /mp4/.test(state.lastRecording.type) ? 'm4a' : 'webm';
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(state.lastRecording);
+      link.download = `nagranie-${stamp}.${ext}`;
+      document.body.append(link);
+      link.click();
+      setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
+    });
   }
 
   async function checkHealth() {

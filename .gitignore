@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Pliki odtwarzane lokalnie, nie trafiają do repozytorium
+backend/models/
+backend/data/recordings/
+backend/data/tts_cache/
+backend/data/index.npz
+
+# Wyniki testów
+test-results/
+playwright-report/
+
+# Środowisko
+.env
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

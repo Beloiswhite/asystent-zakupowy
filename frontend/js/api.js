@@ -2,23 +2,35 @@
  * Warstwa komunikacji z backendem.
  *
  * Interfejs klienta (taki sam dla backendu i symulacji):
- *   health()                                    -> Promise<{ ok }>
- *   sendMessage({ sessionId, message }, opts)   -> Promise<ChatResponse>
+ *   health()                                      -> Promise<{ ok, modules }>
+ *   sendMessage({ sessionId, message }, opts)     -> Promise<ChatResponse>
  *   selectProduct({ sessionId, productId }, opts) -> Promise<ChatResponse>
- *   endSession(sessionId)                       -> Promise<void>
- * opts.onStatus(stage) informuje o etapie pracy: 'analyzing' | 'searching' | 'writing' | 'retrying'.
+ *   endSession(sessionId)                         -> Promise<void>
+ *   transcribe(blob, opts)                        -> Promise<SttResponse>
+ * opts.onStatus(stage) informuje o etapie pracy: 'analyzing' | 'searching' | 'writing' | 'retrying' | 'transcribing'.
  *
- * Każdy błąd jest zamieniany na ApiError z jednym z typów:
- *   'network' | 'timeout' | 'llm_unavailable' | 'session_expired' | 'server'
+ * Każdy moduł (czat, STT) może mieć inny tryb: create() składa jednego klienta z części
+ * pochodzących z backendu i z symulacji, zgodnie z APP_CONFIG.modes.
+ *
+ * Każdy błąd jest zamieniany na ApiError z typem z kontraktu API albo jednym z ogólnych:
+ *   'network' | 'timeout' | 'server'
  */
 (function () {
   'use strict';
+
+  // Kody błędów z kontraktu API (README, sekcja „Błędy”).
+  const CONTRACT_ERRORS = new Set([
+    'audio_invalid', 'audio_too_short', 'audio_too_long', 'no_speech',
+    'text_empty', 'text_too_long', 'session_expired',
+    'llm_unavailable', 'stt_unavailable', 'tts_unavailable',
+  ]);
 
   class ApiError extends Error {
     constructor(type, detail) {
       super(detail || type);
       this.name = 'ApiError';
       this.type = type;
+      this.detail = detail || '';
     }
   }
 
@@ -41,19 +53,38 @@
       suggestions: Array.isArray(d.suggestions) ? d.suggestions : [],
       failed_attempts: d.failed_attempts ?? 0,
       end_reason: d.end_reason || null,
+      timings: d.timings || null,
     };
   }
 
+  function normalizeTranscript(data) {
+    const d = data || {};
+    return {
+      text: typeof d.text === 'string' ? d.text.trim() : '',
+      language: d.language || null,
+      confidence: typeof d.confidence === 'number' ? d.confidence : null,
+      duration_s: d.duration_s ?? null,
+      processing_ms: d.processing_ms ?? null,
+    };
+  }
+
+  function extensionFor(mime) {
+    if (/ogg/.test(mime)) return 'ogg';
+    if (/mp4|aac/.test(mime)) return 'm4a';
+    if (/wav/.test(mime)) return 'wav';
+    return 'webm';
+  }
+
   function createHttpApi(cfg) {
-    async function request(path, { method = 'POST', body, base = cfg.apiBase } = {}) {
+    async function request(path, { method = 'POST', json, form, base = cfg.apiBase, timeoutMs = cfg.requestTimeoutMs, fallback = 'server' } = {}) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), cfg.requestTimeoutMs);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       let res;
       try {
         res = await fetch(base + path, {
           method,
-          headers: body ? { 'Content-Type': 'application/json' } : undefined,
-          body: body ? JSON.stringify(body) : undefined,
+          headers: json ? { 'Content-Type': 'application/json' } : undefined,
+          body: json ? JSON.stringify(json) : form,
           signal: controller.signal,
         });
       } catch (err) {
@@ -67,51 +98,79 @@
 
       if (res.ok) return payload;
       const code = payload && payload.error;
-      if (res.status === 503 || code === 'llm_unavailable') throw new ApiError('llm_unavailable');
-      if (res.status === 404 || res.status === 410 || code === 'session_expired') throw new ApiError('session_expired');
+      const detail = payload && payload.detail;
+      if (CONTRACT_ERRORS.has(code)) throw new ApiError(code, detail);
+      if (res.status === 503) throw new ApiError(fallback === 'server' ? 'llm_unavailable' : fallback, detail);
+      if (res.status === 404 || res.status === 410) throw new ApiError('session_expired', detail);
       throw new ApiError('server', `HTTP ${res.status}`);
     }
 
     return {
       kind: 'api',
       async health() {
-        await request(cfg.healthUrl, { method: 'GET', base: '' });
-        return { ok: true };
+        const data = await request(cfg.healthUrl, { method: 'GET', base: '', timeoutMs: 5000 });
+        return { ok: true, modules: data || {} };
       },
       async sendMessage({ sessionId, message }, { onStatus = () => {} } = {}) {
         onStatus('analyzing');
-        return request('/chat', { body: { session_id: sessionId, message } });
+        return request('/chat', { json: { session_id: sessionId, message } });
       },
       async selectProduct({ sessionId, productId }, { onStatus = () => {} } = {}) {
         onStatus('analyzing');
-        return request('/chat', { body: { session_id: sessionId, selected_product_id: productId } });
+        return request('/chat', { json: { session_id: sessionId, selected_product_id: productId } });
       },
       async endSession(sessionId) {
         await request(`/session/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
       },
+      async transcribe(blob, { onStatus = () => {} } = {}) {
+        onStatus('transcribing');
+        const form = new FormData();
+        form.append('audio', blob, `nagranie.${extensionFor(blob.type || '')}`);
+        return request('/stt', { form, timeoutMs: cfg.sttTimeoutMs, fallback: 'stt_unavailable' });
+      },
     };
   }
 
-  // Opakowuje klienta tak, żeby każda odpowiedź była znormalizowana, a każdy błąd był ApiError.
-  function withNormalization(client) {
-    const wrap = (fn) => async (...args) => {
+  const asApiError = (err) => (err instanceof ApiError ? err : new ApiError('server', String(err)));
+
+  function wrap(fn, normalize) {
+    return async (...args) => {
       try {
-        return normalizeResponse(await fn(...args));
+        return normalize(await fn(...args));
       } catch (err) {
-        throw err instanceof ApiError ? err : new ApiError('server', String(err));
+        throw asApiError(err);
       }
     };
-    return Object.assign({}, client, {
-      sendMessage: wrap(client.sendMessage),
-      selectProduct: wrap(client.selectProduct),
-    });
   }
 
   function create(cfg) {
-    const client = cfg.mode === 'api' ? createHttpApi(cfg) : window.createMockApi(cfg);
-    return withNormalization(client);
+    const http = createHttpApi(cfg);
+    const mock = window.createMockApi(cfg);
+    const pick = (name) => (cfg.modes[name] === 'api' ? http : mock);
+    const chat = pick('chat');
+    const stt = pick('stt');
+    const anyApi = Object.values(cfg.modes).includes('api');
+
+    return {
+      modes: Object.assign({}, cfg.modes),
+      allMock: !anyApi,
+      sendMessage: wrap(chat.sendMessage, normalizeResponse),
+      selectProduct: wrap(chat.selectProduct, normalizeResponse),
+      endSession: (id) => chat.endSession(id),
+      transcribe: wrap(stt.transcribe, normalizeTranscript),
+      async health() {
+        try {
+          return await (anyApi ? http : mock).health();
+        } catch (err) {
+          throw asApiError(err);
+        }
+      },
+      // Symulacja błędów (panel ?debug=1) dotyczy tylko modułów w trybie 'mock'.
+      debug: mock.debug,
+      expireSession: (id) => mock.expireSession(id),
+    };
   }
 
   window.ApiError = ApiError;
-  window.AppApi = { create, normalizeResponse };
+  window.AppApi = { create, normalizeResponse, normalizeTranscript };
 })();

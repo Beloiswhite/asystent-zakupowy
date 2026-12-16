@@ -9,9 +9,9 @@ Interfejs to aplikacja webowa w katalogu [`frontend/`](../frontend/), napisana w
 | Cel | Jak |
 |---|---|
 | Demonstracja bez backendu | Otwórz `frontend/index.html` w przeglądarce. |
-| Demonstracja z panelem symulacji błędów | Otwórz `frontend/index.html?debug=1`. Panel w prawym dolnym rogu włącza brak połączenia, awarię modelu, wolną odpowiedź i wygaśnięcie sesji. |
-| Dyktowanie głosem | Uruchom serwer w katalogu `frontend/` (`python -m http.server 8080`) i otwórz `http://localhost:8080` w Chrome lub Edge. Przeglądarka nie zawsze pozwala na mikrofon dla plików otwartych z dysku. |
-| Praca z backendem | Ustaw `mode: 'api'` w `js/config.js` albo dodaj do adresu `?mode=api`. Frontend powinien być serwowany przez FastAPI z tego samego adresu co API (patrz [Integracja](#7-integracja-z-pozostałymi-modułami)). |
+| Demonstracja z panelem testowym | Otwórz `frontend/index.html?debug=1`. Panel w prawym dolnym rogu pokazuje tryb każdego modułu, symuluje błędy (brak połączenia, awaria modelu językowego lub rozpoznawania mowy, brak mowy w nagraniu, wolna odpowiedź, wygaśnięcie sesji) i pozwala pobrać ostatnie nagranie. |
+| Nagrywanie głosu | Uruchom serwer w katalogu `frontend/` (`python -m http.server 8080`) i otwórz `http://localhost:8080`. Mikrofon działa tylko na stronie z `localhost` albo `https`, a nie zawsze na pliku otwartym z dysku. |
+| Praca z backendem | Każdy moduł ma osobny tryb w `js/config.js` (`modes.chat`, `modes.stt`, `modes.tts`). W adresie: `?mode=api` dla wszystkich albo np. `?stt=api` tylko dla rozpoznawania mowy. Frontend powinien być serwowany przez FastAPI z tego samego adresu co API (patrz [Integracja](#7-integracja-z-pozostałymi-modułami)). |
 
 ## 1. Struktura i hierarchia wizualna
 
@@ -68,7 +68,7 @@ Hierarchię budują rozmiar, kontrast i kolor: zielony kolor marki oznacza wył�
 |---|---|---|
 | Przyciski | `.btn--primary`, `.btn--outline`, `.btn--ghost`, `.btn--quiet-danger`, `.btn--danger` | Główne działanie, działanie drugorzędne w tej samej roli, działanie neutralne, wyjście z rozmowy, potwierdzenie zakończenia. Wysokość 44 px (wygodny cel dotyku). |
 | Pole wiadomości | `.composer` | Rośnie wraz z tekstem do 160 px. Enter wysyła, Shift+Enter dodaje nowy wiersz. Od 400 znaków pokazuje licznik, powyżej 500 blokuje wysłanie i wyjaśnia dlaczego. |
-| Mikrofon | `.icon-btn` | Dyktowanie przez Web Speech API (`pl-PL`). Rozpoznany tekst trafia do pola, a użytkownik sam decyduje, czy go wysłać. Przycisk jest ukryty w przeglądarkach bez obsługi mowy. |
+| Mikrofon i pasek nagrywania | `.icon-btn`, `.recbar` | Nagrywanie przez MediaRecorder (`js/recorder.js`). W trakcie nagrania pole tekstowe zastępuje pasek z czasem („0:07 / 0:30”), wskaźnikiem poziomu dźwięku i przyciskiem „Anuluj”; mikrofon zmienia się w przycisk „stop”. Nagranie trafia do `/api/stt`, a rozpoznany tekst do pola, żeby użytkownik mógł go sprawdzić przed wysłaniem. Limit 30 s, minimum 0,5 s, Esc anuluje. |
 | Podpowiedzi | `.chip` | Gotowe odpowiedzi z pola `suggestions` odpowiedzi backendu (na starcie: przykładowe zapytania). |
 | Dymki wiadomości | `.msg`, `.msg--hint`, `.msg--warn`, `.msg--error` | Zwykła odpowiedź, podpowiedź przy niezrozumiałej wiadomości, ostrzeżenie (brak wyników, przerwanie wyszukiwania), błąd techniczny z przyciskami „Spróbuj ponownie” i „Zakończ rozmowę”. |
 | Wskaźnik pisania | `.typing` | Trzy kropki i nazwa bieżącego etapu: „Analizuję wiadomość…”, „Szukam w katalogu…”, „Przygotowuję propozycje…”. |
@@ -82,13 +82,21 @@ Hierarchię budują rozmiar, kontrast i kolor: zielony kolor marki oznacza wył�
 ## 4. Mechanizm komunikacji z asystentem
 
 ```
-app.js  ──►  api.js  ──►  backend FastAPI  (mode: 'api')
+app.js  ──►  api.js  ──►  backend FastAPI  (modes.<moduł> = 'api')
  (sterowanie)  │
-               └────►  mock-api.js         (mode: 'mock')
+               └────►  mock-api.js         (modes.<moduł> = 'mock')
+recorder.js ──► app.js  (nagranie z mikrofonu jako Blob)
 ui.js  ◄── app.js     (widok: tylko rysuje to, co dostanie)
 ```
 
-Oba klienty mają ten sam interfejs: `health()`, `sendMessage()`, `selectProduct()` i `endSession()`. Dzięki temu reszta aplikacji nie wie, z którym z nich rozmawia, a przejście na prawdziwy backend nie wymaga zmian w kodzie interfejsu. Funkcja `normalizeResponse()` uzupełnia brakujące pola odpowiedzi, a każdy błąd zamienia na `ApiError` z jednym z pięciu typów.
+Oba klienty mają ten sam interfejs: `health()`, `sendMessage()`, `selectProduct()`, `endSession()` i `transcribe()`. `create()` w `api.js` składa jednego klienta z części backendowych i symulowanych zgodnie z trybem każdego modułu, więc np. rozpoznawanie mowy może już działać przez backend, a czat jeszcze w symulacji. Funkcje `normalizeResponse()` i `normalizeTranscript()` uzupełniają brakujące pola odpowiedzi, a każdy błąd jest zamieniany na `ApiError` z kodem z kontraktu API (`no_speech`, `stt_unavailable`…) albo ogólnym (`network`, `timeout`, `server`).
+
+Przebieg nagrania głosowego:
+
+1. Kliknięcie mikrofonu: przeglądarka pyta o zgodę, potem zaczyna się nagrywanie (webm/opus), a stan w nagłówku zmienia się na „Nagrywam… mów teraz”.
+2. Ponowne kliknięcie (albo upływ 30 s) kończy nagranie; Esc lub „Anuluj” je odrzuca.
+3. Nagranie trafia do `/api/stt`, a pasek pokazuje „Rozpoznaję mowę…”.
+4. Rozpoznany tekst pojawia się w polu z podpowiedzią „Sprawdź rozpoznany tekst i naciśnij „Wyślij””. Przy niskiej pewności rozpoznania podpowiedź ostrzega, że tekst może być niedokładny.
 
 Przebieg wysłania wiadomości:
 
@@ -113,6 +121,15 @@ Przebieg wysłania wiadomości:
 | `session_expired` | Komunikat o wygaśnięciu sesji po 30 minutach i przycisk „Nowa rozmowa”. |
 | `server` | Ogólny komunikat i możliwość ponowienia. |
 
+| Błąd nagrania lub rozpoznawania | Reakcja interfejsu (pod polem wiadomości) |
+|---|---|
+| brak zgody na mikrofon, brak mikrofonu, mikrofon zajęty | Wyjaśnienie, co zrobić, i propozycja wpisania wiadomości. |
+| nagranie krótsze niż 0,5 s, `audio_too_short` | „Nagranie było za krótkie…” |
+| `audio_too_long`, nagranie ponad 5 MB | Prośba o krótszą wiadomość (do 30 s). |
+| `no_speech` | „Nie usłyszałem mowy. Mów bliżej mikrofonu…” |
+| `audio_invalid` | Prośba o ponowne nagranie. |
+| `stt_unavailable`, `network`, `timeout` | Informacja, że rozpoznawanie jest niedostępne, i propozycja wpisania wiadomości; rozmowa trwa dalej. |
+
 „Spróbuj ponownie” wysyła tę samą wiadomość jeszcze raz, więc użytkownik nie musi jej przepisywać.
 
 ## 5. Stany aplikacji
@@ -121,7 +138,8 @@ Przebieg wysłania wiadomości:
 |---|---|---|
 | Gotowy | zielona kropka, „Gotowy” (z backendem) lub pusta kropka, „Tryb demonstracyjny” | Pole wiadomości aktywne. |
 | Przetwarzanie | pulsująca kropka i nazwa etapu | Wskaźnik pisania z tym samym etapem, zablokowane przyciski. |
-| Nasłuchiwanie | czerwona pulsująca kropka, „Słucham… mów teraz” | Przycisk mikrofonu podświetlony, tekst pojawia się w polu na bieżąco. |
+| Nagrywanie | czerwona pulsująca kropka, „Nagrywam… mów teraz” | Pasek nagrywania z czasem i poziomem dźwięku, mikrofon jako przycisk „stop”. |
+| Rozpoznawanie mowy | pulsująca kropka, „Rozpoznaję mowę…” | Pasek z tym samym komunikatem, mikrofon i „Wyślij” nieaktywne. |
 | Brak połączenia / asystent niedostępny | czerwone tło | Dymek błędu z możliwością ponowienia. |
 | Zakończona | szara kropka, „Rozmowa zakończona” lub „Wyszukiwanie przerwane” | Pole wiadomości zastąpione paskiem z przyciskiem „Nowa rozmowa”, paragon przygaszony. |
 
@@ -185,11 +203,11 @@ frontend/
 ├── assets/favicon.svg
 ├── css/style.css       tokeny, układ, komponenty, stany, tryb ciemny, widok mobilny
 └── js/
-    ├── config.js       tryb (mock / api), adres API, limity
+    ├── config.js       tryb każdego modułu (mock / api), adres API, limity
     ├── icons.js        logo, ikony i ilustracje produktów (SVG)
     ├── api.js          klient HTTP, ApiError, normalizacja odpowiedzi
     ├── mock-api.js     symulacja backendu z małym katalogiem
-    ├── voice.js        dyktowanie przez Web Speech API
+    ├── recorder.js     nagrywanie mikrofonu (MediaRecorder) i poziom dźwięku
     ├── ui.js           tworzenie i aktualizacja elementów widoku
     └── app.js          sterowanie rozmową i obsługa zdarzeń
 ```

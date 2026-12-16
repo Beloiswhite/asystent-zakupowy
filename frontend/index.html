@@ -43,9 +43,16 @@
           <form class="composer" id="composer" novalidate>
             <label class="visually-hidden" for="composer-input">Wiadomość do asystenta</label>
             <textarea class="composer__input" id="composer-input" rows="1"
-              placeholder="Napisz, czego szukasz, np. słuchawki do 200 zł"
+              placeholder="Napisz lub powiedz, czego szukasz, np. słuchawki do 200 zł"
               aria-describedby="composer-hint"></textarea>
-            <button class="icon-btn" id="mic-btn" type="button" aria-label="Dyktuj wiadomość" aria-pressed="false" hidden>
+            <div class="recbar" id="recbar" hidden>
+              <span class="recbar__dot" aria-hidden="true"></span>
+              <span class="recbar__label" id="recbar-label">Nagrywanie</span>
+              <span class="recbar__time" id="recbar-time">0:00</span>
+              <span class="recbar__meter" id="recbar-meter" aria-hidden="true"></span>
+              <button class="btn btn--ghost btn--small" id="rec-cancel-btn" type="button">Anuluj</button>
+            </div>
+            <button class="icon-btn" id="mic-btn" type="button" aria-label="Nagraj wiadomość głosową" aria-pressed="false" hidden>
               <span data-icon="mic" aria-hidden="true"></span>
             </button>
             <button class="btn btn--primary composer__send" id="send-btn" type="submit" disabled>Wyślij</button>
@@ -83,19 +90,23 @@
     </form>
   </dialog>
 
-  <aside class="debug" id="debug-panel" aria-label="Symulacja błędów" hidden>
-    <p class="debug__title">Symulacja (tryb demonstracyjny)</p>
+  <aside class="debug" id="debug-panel" aria-label="Panel testowy" hidden>
+    <p class="debug__title">Panel testowy</p>
+    <p class="debug__modes" id="debug-modes"></p>
     <label><input type="checkbox" data-debug="failNetwork"> Brak połączenia z serwerem</label>
-    <label><input type="checkbox" data-debug="failLlm"> Model niedostępny</label>
+    <label><input type="checkbox" data-debug="failLlm"> Model językowy niedostępny</label>
+    <label><input type="checkbox" data-debug="failStt"> Rozpoznawanie mowy niedostępne</label>
+    <label><input type="checkbox" data-debug="noSpeech"> Brak mowy w nagraniu</label>
     <label><input type="checkbox" data-debug="slow"> Wolna odpowiedź (4 s)</label>
     <button class="btn btn--ghost btn--small" id="debug-expire" type="button">Wygaś sesję</button>
+    <button class="btn btn--ghost btn--small" id="debug-download" type="button" disabled>Pobierz ostatnie nagranie</button>
   </aside>
 
   <script src="js/config.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/mock-api.js"></script>
   <script src="js/api.js"></script>
-  <script src="js/voice.js"></script>
+  <script src="js/recorder.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 </body>
