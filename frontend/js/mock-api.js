@@ -87,6 +87,41 @@
     { id: 'l7', category: 'laptopy', name: 'Kruk G17', price: 6999, rating: 4.6, attributes: { przeznaczenie: 'do gier', ekran: '17,3 cala', kolor: 'czarny' }, features: ['32 GB RAM', 'ekran 165 Hz'] },
   ];
 
+  // Mała baza wiedzy symulacji: odpowiedzi i źródła odpowiadają dokumentom z backend/knowledge.
+  const KB_SLUCHAWKI = 'Jak wybrać słuchawki';
+  const KB_BUTY = 'Jak wybrać buty sportowe';
+  const KB_LAPTOPY = 'Jak wybrać laptopa';
+  const KNOWLEDGE = [
+    { re: /zwrot|zwróci|oddać|odda[ćm]/, reply: 'Na zwrot masz 30 dni od otrzymania przesyłki, bez podawania przyczyny. Słuchawki douszne można zwrócić tylko w nieotwartym opakowaniu, a wymiana butów na inny rozmiar jest bezpłatna.',
+      sources: [{ title: 'Zwroty', section: '', path: 'sklep/zwroty.txt' }] },
+    { re: /dostaw|kurier|paczkomat|wysył|przesył/, reply: 'Dostawa kurierem trwa zwykle 1–2 dni robocze i kosztuje 14,99 zł, do paczkomatu 9,99 zł. Przy zamówieniach od 199 zł dostawa jest bezpłatna.',
+      sources: [{ title: 'Dostawa', section: '', path: 'sklep/dostawa.txt' }] },
+    { re: /gwarancj|reklamac/, reply: 'Wszystkie produkty mają 24 miesiące gwarancji producenta. Do laptopa można dokupić przedłużenie do 36 miesięcy za 199 zł.',
+      sources: [{ title: 'Gwarancja i reklamacje', section: '', path: 'sklep/gwarancja.txt' }] },
+    { re: /\brat[yach]*\b|płatno|zapłac|blik|faktur/, reply: 'Możesz zapłacić BLIK-iem, kartą, przelewem albo przy odbiorze. Od 1000 zł są dostępne raty 0% w 10 ratach.',
+      sources: [{ title: 'Płatności', section: '', path: 'sklep/platnosci.txt' }] },
+    { re: /redukcj|\banc\b|szum/, reply: 'Aktywna redukcja szumów to mikrofony i elektronika, które wytwarzają falę dźwiękową wygaszającą hałas. Najlepiej tłumi jednostajny, niski szum, na przykład w autobusie lub samolocie.',
+      sources: [{ title: KB_SLUCHAWKI, section: `${KB_SLUCHAWKI} › Aktywna redukcja szumów (ANC)`, path: 'poradniki/sluchawki.md' },
+        { title: 'Słownik pojęć', section: 'Słownik pojęć › Słuchawki', path: 'slownik.md' }] },
+    { re: /kodek|ldac|aptx/, reply: 'Do muzyki najlepiej sprawdzają się kodeki aptX i LDAC, bo przesyłają więcej danych niż SBC. Muszą je jednak obsługiwać i słuchawki, i telefon.',
+      sources: [{ title: KB_SLUCHAWKI, section: `${KB_SLUCHAWKI} › Kodeki Bluetooth`, path: 'poradniki/sluchawki.md' }] },
+    { re: /\bdrop/, reply: 'Drop to różnica wysokości podeszwy pod piętą i pod palcami. Drop 8–12 mm jest typowy dla butów treningowych, niski drop wymaga przyzwyczajenia.',
+      sources: [{ title: KB_BUTY, section: `${KB_BUTY} › Buty do biegania`, path: 'poradniki/buty-sportowe.md' }] },
+    { re: /rozmiar|stop[ayę]\b|centymetr|\bcm\b/, reply: 'Zmierz stopę wieczorem od ściany do najdłuższego palca. Stopa 27 cm to rozmiar 42; jeśli wynik wypada między rozmiarami, wybierz większy.',
+      sources: [{ title: KB_BUTY, section: `${KB_BUTY} › Jak dobrać rozmiar`, path: 'poradniki/buty-sportowe.md' }] },
+    { re: /wymieni.*but|but.*wymieni/, reply: 'Buty do biegania warto wymienić po około 600–800 kilometrach albo gdy bieżnik jest starty, a pianka zgnieciona.',
+      sources: [{ title: KB_BUTY, section: `${KB_BUTY} › Kiedy wymienić buty`, path: 'poradniki/buty-sportowe.md' }] },
+    { re: /\bram\b|pamię/, reply: 'Do nauki wystarczy 8 GB RAM, ale 16 GB daje zapas na wiele kart i programów. 32 GB przydaje się przy montażu wideo i najnowszych grach.',
+      sources: [{ title: KB_LAPTOPY, section: `${KB_LAPTOPY} › Pamięć RAM`, path: 'poradniki/laptopy.md' }] },
+    { re: /kart[aęy] graficzn/, reply: 'Do nowych gier potrzebna jest osobna karta graficzna. Zintegrowana wystarczy do nauki, pracy i prostych gier.',
+      sources: [{ title: KB_LAPTOPY, section: `${KB_LAPTOPY} › Laptop do gier`, path: 'poradniki/laptopy.md' }] },
+    { re: /obsług|kontakt|telefon|e-?mail|godzin.*otwar|salon/, reply: 'Obsługa klienta odpowiada od poniedziałku do piątku w godzinach 8:00–18:00 i w soboty 9:00–14:00. Salon w Krakowie jest otwarty od poniedziałku do soboty w godzinach 10:00–20:00.',
+      sources: [{ title: 'O sklepie i kontakt', section: '', path: 'sklep/o-sklepie.txt' }] },
+  ];
+  const NO_KNOWLEDGE = 'Nie mam tej informacji w bazie wiedzy. Mogę pomóc w wyborze słuchawek, butów sportowych lub laptopa albo odpowiedzieć na pytania o dostawę, zwroty, gwarancję i płatności.';
+
+  const isQuestion = (raw, t) => /\?\s*$/.test(raw) || /^(czym|czy|jak|jaki|jaka|jakie|ile|co|kiedy|gdzie|dlaczego|który|która|które)\b/.test(t);
+
   const MAX_QUESTIONS = 3;
   const MAX_FAILED = 3;
   const ANY = 'dowolny';
@@ -253,6 +288,7 @@
       asking_about: [],
       products: [],
       suggestions: [],
+      sources: [],
       failed_attempts: s.failed,
     }, extra);
   }
@@ -350,6 +386,23 @@
           end_reason: 'user',
           reply: summary ? `Rozumiem, kończę wyszukiwanie. Zebrane wymagania: ${summary}. Do zobaczenia!` : 'Rozumiem, kończę rozmowę. Do zobaczenia!',
         });
+      }
+
+      // pytanie o wiedzę: odpowiedź z bazy wiedzy ze źródłami (w backendzie: RAG)
+      if (isQuestion(message.trim(), t)) {
+        const entry = KNOWLEDGE.find((k) => k.re.test(t));
+        const looksLikeSearch = detectCategory(t) && /szuka|chc[ęe]|macie|w ofercie|polec|pokaż|potrzebuj|do \d/.test(t);
+        if (entry || !looksLikeSearch) {
+          onStatus('retrieving');
+          await wait();
+          s.failed = 0;
+          return response(s, {
+            state: 'answering',
+            reply: entry ? entry.reply : NO_KNOWLEDGE,
+            sources: entry ? entry.sources : [],
+            suggestions: s.category ? [] : EXAMPLES,
+          });
+        }
       }
 
       // zmiana kategorii oznacza nowe wyszukiwanie

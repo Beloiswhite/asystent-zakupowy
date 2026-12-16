@@ -73,8 +73,9 @@ Hierarchię budują rozmiar, kontrast i kolor: zielony kolor marki oznacza wył�
 | Panel „Głos asystenta” | `.voice-panel` | Pod paragonem: przełącznik „Czytaj odpowiedzi na głos”, wybór głosu i tempa (wolniej, normalnie, szybciej). Ustawienia są zapamiętywane w przeglądarce. |
 | Podpowiedzi | `.chip` | Gotowe odpowiedzi z pola `suggestions` odpowiedzi backendu (na starcie: przykładowe zapytania). |
 | Dymki wiadomości | `.msg`, `.msg--hint`, `.msg--warn`, `.msg--error` | Zwykła odpowiedź, podpowiedź przy niezrozumiałej wiadomości, ostrzeżenie (brak wyników, przerwanie wyszukiwania), błąd techniczny z przyciskami „Spróbuj ponownie” i „Zakończ rozmowę”. |
-| Wskaźnik pisania | `.typing` | Trzy kropki i nazwa bieżącego etapu: „Analizuję wiadomość…”, „Szukam w katalogu…”, „Przygotowuję propozycje…”. |
+| Wskaźnik pisania | `.typing` | Trzy kropki i nazwa bieżącego etapu: „Analizuję wiadomość…”, „Szukam w katalogu…”, „Szukam w bazie wiedzy…”, „Przygotowuję propozycje…”. |
 | Karta produktu | `.product` | Obraz z pola `image` albo ilustracja SVG w kolorze produktu, nazwa, ocena, metka z ceną, parametry, uzasadnienie, rozwijany „Opis produktu” (pole `description`) i przycisk „Wybieram”. |
+| Źródła odpowiedzi | `.sources` | Pod odpowiedzią na pytanie o wiedzę: „Na podstawie:” i lista dokumentów z bazy wiedzy (tytuł i sekcja, ścieżka pliku w podpowiedzi po najechaniu). Gdy baza nie zawiera odpowiedzi, wiadomość ma postać podpowiedzi (ikona „i”) bez źródeł. |
 | Karta wyboru | `.selection` | Podsumowanie wybranego produktu, a pod nią pytanie o nowe wyszukiwanie. |
 | Paragon wymagań | `.receipt` | Parametry jako wiersze z wartością, „?” (brakuje), wyróżnieniem (asystent właśnie o to pyta) lub „dowolny”. Budżet jest „sumą” na dole. Zmieniona wartość jest na chwilę podświetlana. Po wyborze pojawia się pieczątka „Wybrano”. |
 | Wskaźnik stanu | `.status` | Kropka i tekst w nagłówku (szczegóły w punkcie 5). |
@@ -119,6 +120,7 @@ Przebieg wysłania wiadomości:
 | `recommending` | Odpowiedź i karty produktów; starsze propozycje zostają zablokowane. |
 | `no_results` | Ostrzeżenie (bursztynowe) z propozycją zmiany kryteriów. |
 | `out_of_scope` | Podpowiedź (ikona „i”) z przykładowymi zapytaniami. |
+| `answering` | Odpowiedź na pytanie o wiedzę ze źródłami z pola `sources`; paragon wymagań się nie zmienia, więc po pytaniu można wrócić do wyszukiwania. |
 | `selected` | Karta wyboru, pieczątka na paragonie, pytanie o nowe wyszukiwanie. |
 | `ended` | Pożegnanie, zablokowane pole wiadomości, przycisk „Nowa rozmowa”. |
 

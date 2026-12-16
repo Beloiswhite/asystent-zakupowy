@@ -1,0 +1,25 @@
+{
+  "opis": "Pytania do oceny bazy wiedzy (L9-AB1). Dla pytań z odpowiedzią pole zrodla zawiera pliki, w których odpowiedź się znajduje (wystarczy trafienie w jeden); sekcja, jeśli podana, musi wystąpić w ścieżce nagłówków fragmentu. Pytania z odpowiedz=false celowo nie mają odpowiedzi w bazie: asystent powinien powiedzieć, że nie ma tej informacji, zamiast ją wymyślać.",
+  "pytania": [
+    {"id": "q01", "pytanie": "Ile mam dni na zwrot towaru?", "odpowiedz": true, "zrodla": ["sklep/zwroty.txt"], "fakt": "30 dni"},
+    {"id": "q02", "pytanie": "Czy mogę oddać słuchawki douszne po otwarciu opakowania?", "odpowiedz": true, "zrodla": ["sklep/zwroty.txt", "faq.json"], "fakt": "tylko w nieotwartym opakowaniu"},
+    {"id": "q03", "pytanie": "Od jakiej kwoty dostawa jest za darmo?", "odpowiedz": true, "zrodla": ["sklep/dostawa.txt", "faq.json"], "fakt": "od 199 zł"},
+    {"id": "q04", "pytanie": "Jak długo trwa dostawa kurierem?", "odpowiedz": true, "zrodla": ["sklep/dostawa.txt"], "fakt": "1–2 dni robocze"},
+    {"id": "q05", "pytanie": "Czy mogę kupić laptopa na raty?", "odpowiedz": true, "zrodla": ["sklep/platnosci.txt", "faq.json"], "fakt": "raty 0% od 1000 zł"},
+    {"id": "q06", "pytanie": "Na ile lat jest gwarancja na laptopa i czy można ją przedłużyć?", "odpowiedz": true, "zrodla": ["sklep/gwarancja.txt"], "fakt": "24 miesiące, przedłużenie do 36"},
+    {"id": "q07", "pytanie": "Czym jest aktywna redukcja szumów?", "odpowiedz": true, "zrodla": ["poradniki/sluchawki.md", "slownik.md"], "sekcja": "redukcja szumów", "fakt": "fala dźwiękowa wygaszająca hałas"},
+    {"id": "q08", "pytanie": "Jaki rozmiar butów wybrać, jeśli stopa ma 27 centymetrów?", "odpowiedz": true, "zrodla": ["poradniki/buty-sportowe.md"], "sekcja": "rozmiar", "fakt": "42"},
+    {"id": "q09", "pytanie": "Co to jest drop w butach do biegania?", "odpowiedz": true, "zrodla": ["poradniki/buty-sportowe.md", "slownik.md"], "fakt": "różnica wysokości pod piętą i palcami"},
+    {"id": "q10", "pytanie": "Czy do laptopa do gier potrzebna jest osobna karta graficzna?", "odpowiedz": true, "zrodla": ["poradniki/laptopy.md", "faq.json"], "fakt": "tak"},
+    {"id": "q11", "pytanie": "Ile pamięci RAM potrzebuje laptop do nauki?", "odpowiedz": true, "zrodla": ["poradniki/laptopy.md", "faq.json"], "fakt": "8 GB wystarczy, 16 GB daje zapas"},
+    {"id": "q12", "pytanie": "Kiedy trzeba wymienić buty do biegania?", "odpowiedz": true, "zrodla": ["poradniki/buty-sportowe.md"], "sekcja": "wymienić", "fakt": "po 600–800 km"},
+    {"id": "q13", "pytanie": "Który kodek Bluetooth jest najlepszy do muzyki?", "odpowiedz": true, "zrodla": ["poradniki/sluchawki.md", "slownik.md"], "fakt": "aptX i LDAC"},
+    {"id": "q14", "pytanie": "Ile godzin działa bateria w słuchawkach Nordtone H3?", "odpowiedz": true, "zrodla": ["data/products.json"], "fakt": "około 40 godzin"},
+    {"id": "q15", "pytanie": "W jakich godzinach działa obsługa klienta?", "odpowiedz": true, "zrodla": ["sklep/o-sklepie.txt"], "fakt": "pn–pt 8:00–18:00, sob 9:00–14:00"},
+    {"id": "q16", "pytanie": "Ile kosztuje wymiana ekranu w laptopie?", "odpowiedz": false, "zrodla": []},
+    {"id": "q17", "pytanie": "Jakie są godziny otwarcia salonu w Warszawie?", "odpowiedz": false, "zrodla": []},
+    {"id": "q18", "pytanie": "Jaki jest kod rabatowy na pierwsze zamówienie?", "odpowiedz": false, "zrodla": []},
+    {"id": "q19", "pytanie": "Jaki model karty graficznej ma laptop Kruk G15?", "odpowiedz": false, "zrodla": []},
+    {"id": "q20", "pytanie": "Ile waży model Nordtone H3?", "odpowiedz": false, "zrodla": []}
+  ]
+}

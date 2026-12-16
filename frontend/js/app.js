@@ -11,7 +11,7 @@
   const READY = cfg.modes.chat === 'mock' ? 'demo' : 'ready';
 
   const GREETING = 'Cześć! Pomogę Ci wybrać słuchawki, buty sportowe albo laptopa. Napisz albo powiedz, czego szukasz i ile chcesz wydać.';
-  const STARTERS = ['Słuchawki do 200 zł', 'Buty do biegania, rozmiar 42', 'Laptop do nauki do 3000 zł'];
+  const STARTERS = ['Słuchawki do 200 zł', 'Buty do biegania, rozmiar 42', 'Laptop do nauki do 3000 zł', 'Ile mam dni na zwrot?'];
 
   const ERRORS = {
     network: { status: 'offline', title: 'Brak połączenia z serwerem', text: 'Sprawdź, czy serwer działa, i spróbuj ponownie. Twoja wiadomość nie zginęła.' },
@@ -356,6 +356,10 @@
         break;
       case 'out_of_scope':
         reply = addAssistant({ kind: 'hint', text: r.reply });
+        break;
+      case 'answering':
+        reply = addAssistant({ kind: r.sources.length ? 'normal' : 'hint', text: r.reply });
+        if (r.sources.length) UI.addSources(reply.body, r.sources);
         break;
       case 'selected': {
         msg = addAssistant({ text: r.reply });
