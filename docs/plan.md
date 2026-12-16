@@ -21,7 +21,7 @@ Zależności między laboratoriami: STT i TTS (lab 6–7) działają z czatem w 
 
 **Termin: 16.12.2026 (śr).** Zrealizowane: interfejs webowy z symulacją backendu, opis w `docs/interfejs.md`.
 
-Kolejność: zadanie zamknięte, interfejs trafia do repozytorium razem z tym planem.
+Kolejność: zadanie zamknięte.
 
 | Wymaganie z zajęć | Zadania |
 |---|---|
@@ -81,7 +81,7 @@ Zależy od: [L6-A1](#l6-a1-szkielet-backendu-fastapi), [L6-B2](#l6-b2-przetwarza
 
 ### L6-B1: Nagrywanie mowy w interfejsie
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `js/recorder.js`: nagrywanie przez MediaRecorder (`audio/webm;codecs=opus`) zamiast Web Speech API (usunięcie `voice.js`).
 - Przycisk mikrofonu start/stop, wskaźnik poziomu dźwięku (AnalyserNode) i licznik czasu, automatyczne zatrzymanie po 30 s.
@@ -95,7 +95,7 @@ Zależy od: [L6-A2](#l6-a2-model-stt-faster-whisper-i-endpoint-apistt).
 
 ### L6-B2: Przetwarzanie plików audio w Pythonie
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `audio.py`: dekodowanie nagrania (webm, ogg, wav, mp3) przez PyAV do tablicy numpy: 16 kHz, mono, float32.
 - Walidacja: rozmiar do 5 MB, długość 0,5–30 s, wykrycie ciszy po poziomie RMS.
@@ -109,7 +109,7 @@ Zależy od: [L6-A1](#l6-a1-szkielet-backendu-fastapi).
 
 ### L6-AB1: Testy rozpoznawania mowy i wybór modelu
 
-**Wspólnie**
+**Wspólnie** (część osoby B zrealizowana: zdania do nagrań i skrypt oceny WER)
 
 - Każda osoba nagrywa 10 zdań z rozmów z asystentem (kategorie, ceny, rozmiary, „nie wiem”), razem 20 plików w `tests/data/stt/` z oczekiwanym tekstem.
 - `scripts/eval_stt.py`: WER (pakiet jiwer) i czas rozpoznawania dla modeli base, small i medium.
@@ -151,18 +151,18 @@ Zależy od: [L6-A1](#l6-a1-szkielet-backendu-fastapi), [L7-B1](#l7-b1-normalizac
 
 ### L7-B1: Normalizacja tekstu przed syntezą
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `text_normalize.py`: liczby i ceny słownie (`num2words`, `lang="pl"`) z odmianą „złoty / złote / złotych”.
 - Jednostki i rozmiary: GB, Hz, h, mAh, cale, „rozmiar 42”; skróty: np., itp., ok., m.in., tj.
 - Usuwanie znaczników markdown, emoji i zbędnych nawiasów; podział długiej odpowiedzi na zdania.
-- Testy pytest (co najmniej 20 przypadków); ograniczenie: liczebniki tylko w mianowniku, opisane w `docs/tts.md`.
+- Odmiana liczebników i rzeczowników w mianowniku, bierniku i dopełniaczu po przyimkach („do dwustu złotych”); testy pytest (co najmniej 20 przypadków), opis w `docs/tts.md`.
 
 Gotowe, gdy: „Nordtone H3 za 189 zł, 16 GB RAM” → „Nordtone H3 za sto osiemdziesiąt dziewięć złotych, szesnaście gigabajtów RAM”.
 
 ### L7-B2: Odtwarzanie odpowiedzi w interfejsie
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - Przycisk „Odsłuchaj” przy każdej odpowiedzi asystenta i przełącznik „Czytaj odpowiedzi na głos” (zapamiętany w przeglądarce).
 - Panel ustawień głosu: wybór głosu i szybkości, przekazywany do `/api/tts`.
@@ -233,7 +233,7 @@ Zależy od: [L8-A1](#l8-a1-klient-ollama-parametry-i-instrukcje-systemowe), [L8-
 
 ### L8-B1: Katalog produktów i opis kategorii
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `data/products.json`: 3 kategorie po ok. 20 fikcyjnych produktów (id, nazwa, cena, ocena, parametry, cechy, opis 2–3 zdania przydatny później w RAG).
 - `data/categories.json`: parametry wymagane i opcjonalne, dozwolone wartości, polskie nazwy, pytania i podpowiedzi odpowiedzi.
@@ -245,7 +245,7 @@ Zależy od: [L6-A1](#l6-a1-szkielet-backendu-fastapi).
 
 ### L8-B2: Rekomender produktów
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `recommender.py` przeniesiony z logiki `mock-api.js` (`matches`, `score`, najbliższa opcja).
 - Filtry twarde: kategoria, budżet, wymagane parametry, rozmiar w zakresie; punktacja preferencji (kolor, ekran, ocena, wykorzystanie budżetu); top 3.
@@ -258,7 +258,7 @@ Zależy od: [L8-B1](#l8-b1-katalog-produktów-i-opis-kategorii).
 
 ### L8-B3: Integracja interfejsu z modelem i zestaw testowy
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - Przełączenie trybu `chat` na `api`: pełny przepływ głos → STT → czat → TTS w interfejsie, obsługa nowych błędów.
 - Zestaw 20 wypowiedzi z oczekiwanymi wymaganiami w `tests/data/llm_cases.json`, w tym zapisy jak z STT (liczby słownie, bez polskich znaków, z błędami).
@@ -287,7 +287,7 @@ Kolejność: najpierw L9-B1 i L9-B2 (dokumenty i fragmenty), równolegle L9-A1 n
 
 ### L9-B1: Dokumenty bazy wiedzy
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `knowledge/poradniki/`: trzy poradniki Markdown (wybór słuchawek, butów sportowych z tabelą rozmiarów, laptopa do nauki, pracy i gier).
 - `knowledge/sklep/`: pliki TXT z zasadami fikcyjnego sklepu (dostawa, zwroty, gwarancja, płatności).
@@ -300,7 +300,7 @@ Zależy od: [L8-B1](#l8-b1-katalog-produktów-i-opis-kategorii).
 
 ### L9-B2: Odczyt i podział dokumentów
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - `rag/loaders.py`: TXT, Markdown z nagłówkami i JSON z produktami → tekst z metadanymi (źródło, tytuł, sekcja, kategoria).
 - `rag/chunking.py`: Markdown dzielony po nagłówkach, dłuższe sekcje po ok. 600 znaków z nakładką 100 na granicy zdań, jeden produkt = jeden fragment.
@@ -312,7 +312,7 @@ Zależy od: [L9-B1](#l9-b1-dokumenty-bazy-wiedzy).
 
 ### L9-B3: Źródła odpowiedzi w interfejsie
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - Lista „Na podstawie:” pod odpowiedzią (tytuł dokumentu i sekcja) z pola `sources`.
 - Stan „Szukam w bazie wiedzy…” i czytelny komunikat, gdy baza nie zawiera odpowiedzi.
@@ -349,7 +349,7 @@ Zależy od: [L9-A1](#l9-a1-indeks-i-wyszukiwanie-fragmentów), [L8-A2](#l8-a2-me
 
 ### L9-AB1: Testy skuteczności RAG
 
-**Wspólnie**
+**Wspólnie** (część osoby B zrealizowana: pytania testowe, skrypt oceny i wyniki BM25)
 
 - Zestaw 20 pytań: 15 z odpowiedzią w bazie i oczekiwanym źródłem, 5 bez odpowiedzi (`tests/data/rag_cases.json`).
 - `scripts/eval_rag.py`: hit@3 i MRR wyszukiwania, porównanie fragmentów 300 / 600 / 1000 znaków i progu podobieństwa.
@@ -401,7 +401,7 @@ Zależy od: [L10-A1](#l10-a1-testy-integracyjne-backendu).
 
 ### L10-B1: Testy funkcjonalne interfejsu
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - Playwright: cztery warianty schematu na działającej aplikacji (z prawdziwym backendem i z symulacją).
 - Nagrywanie i odtwarzanie z wirtualnym mikrofonem Chromium (`--use-fake-device-for-media-stream` z plikiem WAV).
@@ -413,7 +413,7 @@ Zależy od: [L8-B3](#l8-b3-integracja-interfejsu-z-modelem-i-zestaw-testowy), [L
 
 ### L10-B2: Schematy i dokumentacja końcowa
 
-**Osoba B (Beloiswhite)**
+**Osoba B (Beloiswhite)** (zrealizowane)
 
 - Aktualizacja schematu ogólnego i wariantów o STT, TTS i RAG (jak w przykładzie z zajęć).
 - Instrukcja instalacji i uruchomienia od zera na Windows; scenariusze demonstracyjne dla każdego wariantu.
@@ -424,7 +424,7 @@ Zależy od: [L10-A2](#l10-a2-stabilność-pomiary-i-uruchamianie).
 
 ### L10-AB1: Poprawki integracyjne, raport i prezentacja
 
-**Wspólnie**
+**Wspólnie** (część osoby B zrealizowana: raport z testów osoby B w docs/testy.md)
 
 - Błędy znalezione w testach jako issues z etykietą `bug` i ich poprawki.
 - `docs/testy.md`: wyniki testów, czasy, zużycie pamięci, ograniczenia systemu.

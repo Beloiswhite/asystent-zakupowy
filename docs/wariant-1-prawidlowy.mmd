@@ -1,20 +1,25 @@
 flowchart TD
     START(["Start:<br/>użytkownik otwiera stronę asystenta"])
     GREET[/"Asystent wita się<br/>i pyta, czego szukasz"/]
-    IN1[/"Użytkownik:<br/>„Chcę słuchawki do 200 zł”"/]
+    REC[/"Użytkownik mówi:<br/>„Chcę słuchawki do 200 zł”"/]
+    STT["STT: audio.py przygotowuje nagranie,<br/>faster-whisper rozpoznaje mowę"]
+    DSTT{"Czy rozpoznano<br/>mowę?"}
+    W3A>"Brak mowy<br/>(wariant 3)"]
+    CHECK[/"Użytkownik sprawdza tekst<br/>i naciska „Wyślij”"/]
     SEND["Frontend wysyła wiadomość<br/>i pokazuje „Asystent pisze…”"]
     LLM["LLM (Ollama) wyodrębnia<br/>wymagania → JSON"]
     UPD["Backend aktualizuje profil<br/>wymagań w sesji"]
     D1{"Czy znane są<br/>kluczowe<br/>parametry?"}
-    ASK["LLM formułuje pytanie<br/>o brakujące szczegóły"]
-    OUTQ[/"Asystent: „Douszne czy nauszne?<br/>Przewodowe czy bezprzewodowe?”"/]
+    ASK[/"Asystent: „Douszne czy nauszne?<br/>Przewodowe czy bezprzewodowe?”"/]
+    TTS1["TTS: odpowiedź czytana<br/>na głos (Piper)"]
     IN2[/"Użytkownik: „Nauszne,<br/>bezprzewodowe, czarne”"/]
-    SEARCH["Filtrowanie produktów<br/>w katalogu"]
+    SEARCH["Rekomender filtruje<br/>katalog produktów"]
     D2{"Czy znaleziono<br/>pasujące<br/>produkty?"}
-    W3>"Wariant 3"]
+    W3B>"Brak wyników<br/>(wariant 3)"]
     RANK["Ranking i wybór<br/>3 najlepszych modeli"]
     DESC["LLM opisuje propozycje<br/>na podstawie katalogu"]
     SHOW[/"Karty 3 produktów<br/>z ceną i uzasadnieniem"/]
+    TTS2["TTS: opis propozycji<br/>czytany na głos"]
     D3{"Czy użytkownik<br/>wybrał<br/>produkt?"}
     ALT>"Zmiana wymagań<br/>(ścieżka alternatywna)"]
     SUM[/"Podsumowanie wyboru:<br/>model, cena, parametry"/]
@@ -22,11 +27,13 @@ flowchart TD
     RESET["Wyczyszczenie<br/>profilu wymagań"]
     KOK(["Koniec: produkt wybrany"])
 
-    START --> GREET --> IN1 --> SEND --> LLM --> UPD --> D1
-    D1 -- Nie --> ASK --> OUTQ --> IN2 --> SEND
+    START --> GREET --> REC --> STT --> DSTT
+    DSTT -. Nie .-> W3A
+    DSTT -- Tak --> CHECK --> SEND --> LLM --> UPD --> D1
+    D1 -- Nie --> ASK --> TTS1 --> IN2 --> SEND
     D1 -- Tak --> SEARCH --> D2
-    D2 -. Nie .-> W3
-    D2 -- Tak --> RANK --> DESC --> SHOW --> D3
+    D2 -. Nie .-> W3B
+    D2 -- Tak --> RANK --> DESC --> SHOW --> TTS2 --> D3
     D3 -. Nie .-> ALT
     D3 -- Tak --> SUM --> D4
     D4 -- Tak --> RESET --> GREET
@@ -42,7 +49,7 @@ flowchart TD
 
     class START,KOK term
     class SEND,UPD,SEARCH,RANK,RESET proc
-    class LLM,ASK,DESC llm
-    class GREET,IN1,OUTQ,IN2,SHOW,SUM io
-    class D1,D2,D3,D4 dec
-    class W3,ALT ref
+    class STT,LLM,DESC,TTS1,TTS2 llm
+    class GREET,REC,CHECK,ASK,IN2,SHOW,SUM io
+    class DSTT,D1,D2,D3,D4 dec
+    class W3A,W3B,ALT ref

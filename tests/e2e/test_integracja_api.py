@@ -71,7 +71,7 @@ def test_model_unavailable_then_retry(page, frontend_url, backend):
     assert page.locator(".msg__flag").inner_text() == "Nie wysłano"
 
     backend.fail_chat = False
-    page.click("text=Spróbuj ponownie")
+    page.get_by_role("button", name="Spróbuj ponownie").click()
     wait_for_answer(page)
     assert page.locator(".msg--error").count() == 0
     assert page.locator(".msg__flag").count() == 0

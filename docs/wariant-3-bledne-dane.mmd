@@ -1,10 +1,19 @@
 flowchart TD
     START(["Start:<br/>użytkownik otwiera stronę asystenta"])
     GREET[/"Asystent wita się<br/>i pyta, czego szukasz"/]
-    IN[/"Użytkownik wpisuje<br/>lub dyktuje wiadomość"/]
+    MIC{"Czy użytkownik<br/>nagrywa wiadomość<br/>głosową?"}
+    REC[/"Użytkownik nagrywa<br/>wypowiedź"/]
+    DREC{"Czy nagranie trwa<br/>od 0,5 do 30 s<br/>i zawiera mowę?"}
+    NOSP[/"Komunikat: „Nagranie było za krótkie”<br/>albo „Nie usłyszałem mowy”"/]
+    IN[/"Użytkownik wpisuje<br/>lub sprawdza wiadomość"/]
     V{"Czy wiadomość<br/>jest poprawna?"}
     SEND["Frontend wysyła wiadomość"]
     LLM["LLM (Ollama) rozpoznaje<br/>intencję i wymagania"]
+    KQ{"Czy to pytanie<br/>o wiedzę?"}
+    RAG["RAG: wyszukanie fragmentów<br/>w bazie wiedzy"]
+    DK{"Czy baza zawiera<br/>odpowiedź?"}
+    NOINFO[/"Asystent: „Nie mam tej informacji<br/>w bazie wiedzy”"/]
+    W1C>"Odpowiedź ze źródłami<br/>(wariant 1)"]
     T{"Czy prośba dotyczy<br/>produktów<br/>z katalogu?"}
     CNT["Zwiększenie licznika<br/>nieudanych prób"]
     L{"Czy to 3. nieudana<br/>próba z rzędu?"}
@@ -14,22 +23,31 @@ flowchart TD
     UPD["Aktualizacja profilu wymagań<br/>(„nie wiem” = parametr dowolny)"]
     D1{"Czy znane są<br/>kluczowe<br/>parametry?"}
     W1A>"Pytanie o szczegóły<br/>(wariant 1)"]
-    SEARCH["Filtrowanie produktów<br/>w katalogu"]
+    SEARCH["Rekomender filtruje<br/>katalog produktów"]
     D2{"Czy znaleziono<br/>pasujące<br/>produkty?"}
-    NORES[/"Asystent: „Nie mam słuchawek do 5 zł.<br/>Najtańsze kosztują 49 zł – pokazać?”"/]
+    NORES[/"Asystent: „Nie mam słuchawek do 20 zł.<br/>Najtańsze kosztują 49 zł – podnieść budżet?”"/]
     W1B>"Rekomendacje<br/>(wariant 1)"]
 
-    START --> GREET --> IN --> V
+    START --> GREET --> MIC
+    MIC -- Tak --> REC --> DREC
+    DREC -- Nie --> NOSP --> MIC
+    DREC -- Tak --> IN
+    MIC -- Nie --> IN
+    IN --> V
     V -- Nie --> CNT
-    V -- Tak --> SEND --> LLM --> T
+    V -- Tak --> SEND --> LLM --> KQ
+    KQ -- Tak --> RAG --> DK
+    DK -- Nie --> NOINFO --> MIC
+    DK -. Tak .-> W1C
+    KQ -- Nie --> T
     T -- Nie --> CNT
     CNT --> L
-    L -- Nie --> HINT --> IN
+    L -- Nie --> HINT --> MIC
     L -- Tak --> STOP --> K
     T -- Tak --> UPD --> D1
     D1 -. Nie .-> W1A
     D1 -- Tak --> SEARCH --> D2
-    D2 -- Nie --> NORES --> IN
+    D2 -- Nie --> NORES --> MIC
     D2 -. Tak .-> W1B
 
     classDef term fill:#F6B26B,stroke:#B45F06,stroke-width:2px,color:#000
@@ -42,8 +60,8 @@ flowchart TD
 
     class START,K term
     class SEND,CNT,UPD,SEARCH proc
-    class LLM llm
-    class GREET,IN,HINT io
-    class V,T,L,D1,D2 dec
-    class STOP,NORES err
-    class W1A,W1B ref
+    class LLM,RAG llm
+    class GREET,REC,IN,HINT,NOINFO io
+    class MIC,DREC,V,KQ,DK,T,L,D1,D2 dec
+    class NOSP,STOP,NORES err
+    class W1A,W1B,W1C ref

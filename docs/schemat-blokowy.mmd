@@ -1,7 +1,13 @@
 flowchart TD
     START(["Start:<br/>użytkownik otwiera stronę asystenta"])
     GREET[/"Asystent wita się<br/>i pyta, czego szukasz"/]
-    INPUT[/"Użytkownik wpisuje<br/>lub dyktuje wiadomość"/]
+    MIC{"Czy użytkownik<br/>nagrywa wiadomość<br/>głosową?"}
+    TYPE[/"Użytkownik wpisuje<br/>wiadomość"/]
+    REC[/"Użytkownik nagrywa<br/>wypowiedź mikrofonem"/]
+    STT["STT: przygotowanie nagrania<br/>i rozpoznanie mowy (faster-whisper)"]
+    DSTT{"Czy rozpoznano<br/>mowę?"}
+    STTERR[/"Komunikat: nie usłyszałem mowy<br/>lub rozpoznawanie niedostępne"/]
+    CHECK[/"Rozpoznany tekst w polu<br/>do sprawdzenia"/]
     V1{"Czy wiadomość<br/>jest poprawna?"}
     HINT[/"Podpowiedź z przykładowymi<br/>zapytaniami"/]
     SEND["Frontend wysyła wiadomość<br/>i pokazuje „Asystent pisze…”"]
@@ -13,40 +19,61 @@ flowchart TD
     Q{"Czy użytkownik<br/>chce zakończyć?"}
     BYE[/"Asystent żegna się<br/>i podsumowuje rozmowę"/]
     KUSER(["Koniec: rezygnacja<br/>użytkownika"])
+    KQ{"Czy to pytanie<br/>o wiedzę?"}
+    RAG["RAG: wyszukanie fragmentów<br/>w bazie wiedzy"]
+    DK{"Czy baza zawiera<br/>odpowiedź?"}
+    ANS[/"LLM odpowiada na podstawie<br/>fragmentów i podaje źródła"/]
+    NOINFO[/"Asystent: „Nie mam tej<br/>informacji w bazie wiedzy”"/]
     T{"Czy prośba dotyczy<br/>produktów<br/>z katalogu?"}
     OFF[/"Asystent wyjaśnia,<br/>w czym może pomóc"/]
     UPD["Backend aktualizuje profil<br/>wymagań w sesji"]
     D1{"Czy znane są<br/>kluczowe<br/>parametry?"}
-    ASK["LLM formułuje pytanie<br/>o brakujące szczegóły"]
-    OUTQ[/"Asystent pyta o szczegóły<br/>np. typ, kolor, rozmiar"/]
-    SEARCH["Filtrowanie produktów<br/>w katalogu"]
+    ASK[/"LLM pyta o brakujące<br/>szczegóły"/]
+    SEARCH["Rekomender filtruje<br/>katalog produktów"]
     D2{"Czy znaleziono<br/>pasujące<br/>produkty?"}
     NORES[/"Brak wyników i propozycja<br/>zmiany kryteriów"/]
     RANK["Ranking i wybór<br/>3 najlepszych modeli"]
-    DESC["LLM opisuje propozycje<br/>na podstawie katalogu"]
-    SHOW[/"Karty produktów<br/>z uzasadnieniem"/]
+    SHOW[/"LLM opisuje propozycje,<br/>karty produktów"/]
+    TTSD{"Czy włączono<br/>czytanie<br/>na głos?"}
+    TTS["TTS: normalizacja tekstu,<br/>synteza (Piper) i odtworzenie"]
     D3{"Czy użytkownik<br/>wybrał<br/>produkt?"}
     SUM[/"Podsumowanie wyboru:<br/>model, cena, parametry"/]
     D4{"Czy rozpocząć<br/>nowe<br/>wyszukiwanie?"}
     RESET["Wyczyszczenie<br/>profilu wymagań"]
     KOK(["Koniec: produkt wybrany"])
 
-    START --> GREET --> INPUT --> V1
-    V1 -- Nie --> HINT --> INPUT
+    START --> GREET --> MIC
+    MIC -- Tak --> REC --> STT --> DSTT
+    DSTT -- Nie --> STTERR --> MIC
+    DSTT -- Tak --> CHECK --> V1
+    MIC -- Nie --> TYPE --> V1
+    V1 -- Nie --> HINT --> MIC
     V1 -- Tak --> SEND --> LLM --> E1
     E1 -- Nie --> ERR --> R
     R -- Tak --> SEND
     R -- Nie --> KERR
     E1 -- Tak --> Q
     Q -- Tak --> BYE --> KUSER
-    Q -- Nie --> T
-    T -- Nie --> OFF --> INPUT
+    Q -- Nie --> KQ
+    KQ -- Tak --> RAG --> DK
+    DK -- Tak --> ANS
+    DK -- Nie --> NOINFO
+    KQ -- Nie --> T
+    T -- Nie --> OFF
     T -- Tak --> UPD --> D1
-    D1 -- Nie --> ASK --> OUTQ --> INPUT
+    D1 -- Nie --> ASK
     D1 -- Tak --> SEARCH --> D2
-    D2 -- Nie --> NORES --> INPUT
-    D2 -- Tak --> RANK --> DESC --> SHOW --> D3
-    D3 -- Nie --> INPUT
+    D2 -- Nie --> NORES
+    D2 -- Tak --> RANK --> SHOW
+    ANS --> TTSD
+    NOINFO --> TTSD
+    OFF --> TTSD
+    ASK --> TTSD
+    NORES --> TTSD
+    SHOW --> TTSD
+    TTSD -- Tak --> TTS --> D3
+    TTSD -- Nie --> D3
+    D3 -- Nie --> MIC
     D3 -- Tak --> SUM --> D4
     D4 -- Tak --> RESET --> GREET
     D4 -- Nie --> KOK
@@ -61,7 +88,7 @@ flowchart TD
 
     class START,KERR,KUSER,KOK term
     class SEND,UPD,SEARCH,RANK,RESET proc
-    class LLM,ASK,DESC llm
-    class GREET,INPUT,HINT,BYE,OFF,OUTQ,SHOW,SUM io
-    class V1,E1,R,Q,T,D1,D2,D3,D4 dec
-    class ERR,NORES err
+    class STT,LLM,RAG,TTS llm
+    class GREET,TYPE,REC,CHECK,HINT,BYE,ANS,NOINFO,OFF,ASK,SHOW,SUM io
+    class MIC,DSTT,V1,E1,R,Q,KQ,DK,T,D1,D2,TTSD,D3,D4 dec
+    class STTERR,ERR,NORES err
