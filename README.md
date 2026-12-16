@@ -628,16 +628,16 @@ Każda osoba pracuje głównie we „własnych” plikach, więc konflikty przy 
 
 ## Plan prac i podział zadań
 
-Szczegółowy plan z zakresem każdego zadania, kryteriami ukończenia, zależnościami i przypisaniem wymagań z zajęć do zadań: [`docs/plan.md`](docs/plan.md). Laboratoria są kamieniami milowymi (milestones) na GitHubie, a zadania osobnymi issues.
+Szczegółowy plan z zakresem każdego zadania, kryteriami ukończenia, zależnościami i przypisaniem wymagań z zajęć do zadań: [`docs/plan.md`](docs/plan.md). Interfejsy gotowych modułów osoby B potrzebne w zadaniach osoby A: [`docs/przekazanie-a.md`](docs/przekazanie-a.md). Laboratoria są kamieniami milowymi (milestones) na GitHubie, a zadania osobnymi issues.
 
 | Lab | Temat | Termin | Osoba A (Bimek2137) | Osoba B (Beloiswhite) | Wspólnie | Status |
 |---|---|---|---|---|---|---|
 | 5 | [Interfejs graficzny](docs/plan.md#laboratorium-5-interfejs-graficzny) | 16.12.2026 (śr) | – | interfejs z symulacją backendu | – | gotowe |
-| 6 | [Rozpoznawanie mowy (STT)](docs/plan.md#laboratorium-6-rozpoznawanie-mowy-stt) | 22.12.2026 (wt) | szkielet backendu, faster-whisper, `/api/stt` | nagrywanie w interfejsie, przetwarzanie audio w Pythonie | testy WER, wybór modelu | do zrobienia |
-| 7 | [Synteza mowy (TTS)](docs/plan.md#laboratorium-7-synteza-mowy-tts) | 10.01.2027 (nd) | Piper, `/api/tts`, zapis plików | normalizacja tekstu, odtwarzanie w interfejsie | – | do zrobienia |
-| 8 | [Lokalny model językowy (LLM)](docs/plan.md#laboratorium-8-lokalny-model-językowy-llm) | 17.01.2027 (nd) | klient Ollama, prompty, menedżer dialogu, testy jakości | katalog, rekomender, integracja interfejsu, zestaw testowy | – | do zrobienia |
-| 9 | [Baza wiedzy i RAG](docs/plan.md#laboratorium-9-baza-wiedzy-i-rag) | 24.01.2027 (nd) | indeks i wyszukiwanie, integracja z LLM | dokumenty, odczyt i chunking, źródła w interfejsie | testy RAG | do zrobienia |
-| 10 | [Integracja modułów](docs/plan.md#laboratorium-10-integracja-modułów) | 31.01.2027 (nd) | testy integracyjne, stabilność, pomiary | testy E2E, schematy, dokumentacja | poprawki, raport, prezentacja | do zrobienia |
+| 6 | [Rozpoznawanie mowy (STT)](docs/plan.md#laboratorium-6-rozpoznawanie-mowy-stt) | 22.12.2026 (wt) | szkielet backendu, faster-whisper, `/api/stt` | nagrywanie w interfejsie, przetwarzanie audio w Pythonie | testy WER, wybór modelu | B gotowe, A do zrobienia |
+| 7 | [Synteza mowy (TTS)](docs/plan.md#laboratorium-7-synteza-mowy-tts) | 10.01.2027 (nd) | Piper, `/api/tts`, zapis plików | normalizacja tekstu, odtwarzanie w interfejsie | – | B gotowe, A do zrobienia |
+| 8 | [Lokalny model językowy (LLM)](docs/plan.md#laboratorium-8-lokalny-model-językowy-llm) | 17.01.2027 (nd) | klient Ollama, prompty, menedżer dialogu, testy jakości | katalog, rekomender, integracja interfejsu, zestaw testowy | – | B gotowe, A do zrobienia |
+| 9 | [Baza wiedzy i RAG](docs/plan.md#laboratorium-9-baza-wiedzy-i-rag) | 24.01.2027 (nd) | indeks i wyszukiwanie, integracja z LLM | dokumenty, odczyt i chunking, źródła w interfejsie | testy RAG | B gotowe, A do zrobienia |
+| 10 | [Integracja modułów](docs/plan.md#laboratorium-10-integracja-modułów) | 31.01.2027 (nd) | testy integracyjne, stabilność, pomiary | testy E2E, schematy, dokumentacja | poprawki, raport, prezentacja | B gotowe, A do zrobienia |
 
 Przed laboratoriami zrealizowano projekt interakcji: [schemat blokowy](#schemat-blokowy-interakcji-użytkownika-z-systemem), [obsługę błędów](#walidacja-i-scenariusze-skrajne) i [cztery warianty przebiegu](#warianty-przebiegu-interakcji).
 
