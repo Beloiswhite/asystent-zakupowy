@@ -74,12 +74,12 @@ Hierarchię budują rozmiar, kontrast i kolor: zielony kolor marki oznacza wył�
 | Podpowiedzi | `.chip` | Gotowe odpowiedzi z pola `suggestions` odpowiedzi backendu (na starcie: przykładowe zapytania). |
 | Dymki wiadomości | `.msg`, `.msg--hint`, `.msg--warn`, `.msg--error` | Zwykła odpowiedź, podpowiedź przy niezrozumiałej wiadomości, ostrzeżenie (brak wyników, przerwanie wyszukiwania), błąd techniczny z przyciskami „Spróbuj ponownie” i „Zakończ rozmowę”. |
 | Wskaźnik pisania | `.typing` | Trzy kropki i nazwa bieżącego etapu: „Analizuję wiadomość…”, „Szukam w katalogu…”, „Przygotowuję propozycje…”. |
-| Karta produktu | `.product` | Obraz z pola `image` albo ilustracja SVG w kolorze produktu, nazwa, ocena, metka z ceną, parametry, uzasadnienie i przycisk „Wybieram”. |
+| Karta produktu | `.product` | Obraz z pola `image` albo ilustracja SVG w kolorze produktu, nazwa, ocena, metka z ceną, parametry, uzasadnienie, rozwijany „Opis produktu” (pole `description`) i przycisk „Wybieram”. |
 | Karta wyboru | `.selection` | Podsumowanie wybranego produktu, a pod nią pytanie o nowe wyszukiwanie. |
 | Paragon wymagań | `.receipt` | Parametry jako wiersze z wartością, „?” (brakuje), wyróżnieniem (asystent właśnie o to pyta) lub „dowolny”. Budżet jest „sumą” na dole. Zmieniona wartość jest na chwilę podświetlana. Po wyborze pojawia się pieczątka „Wybrano”. |
 | Wskaźnik stanu | `.status` | Kropka i tekst w nagłówku (szczegóły w punkcie 5). |
 | Okno potwierdzenia | `dialog.dialog` | Potwierdzenie przed usunięciem rozmowy („Zakończ rozmowę”, „Nowa rozmowa” w trakcie wyszukiwania). |
-| Panel symulacji | `.debug` | Tylko z `?debug=1` w trybie demonstracyjnym. |
+| Panel testowy | `.debug` | Tylko z `?debug=1`: tryby modułów, symulacja błędów, pobranie ostatniego nagrania i czasy etapów z pola `timings` oraz `processing_ms` rozpoznawania mowy. |
 
 ## 4. Mechanizm komunikacji z asystentem
 
@@ -206,6 +206,8 @@ from fastapi.staticfiles import StaticFiles
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 ```
+
+**Testy integracji.** `tests/e2e/test_integracja_api.py` uruchamia interfejs w trybie `?mode=api` z backendem zastępczym (`tests/e2e/fake_backend.py`), który odpowiada dokładnie według kontraktu, a produkty bierze z prawdziwego katalogu i rekomendera. Testy sprawdzają przepływ głos → `/api/stt` → `/api/chat` → `/api/tts` oraz reakcje na błędy 503, 404 i 422. Gdy backend osoby A będzie gotowy, te same scenariusze można uruchomić na nim (`E2E_BASE_URL`, patrz `tests/e2e/conftest.py`).
 
 **Symulacja jako specyfikacja.** `js/mock-api.js` zwraca odpowiedzi dokładnie w formacie kontraktu i odtwarza zachowanie z czterech wariantów schematu (limit 3 dopytań, licznik 3 nieudanych prób, „nie wiem” jako parametr dowolny, propozycja podniesienia budżetu, wygasanie sesji). Można jej używać jako wzorca przy pisaniu menedżera dialogu i porównywać odpowiedzi backendu z odpowiedziami symulacji.
 

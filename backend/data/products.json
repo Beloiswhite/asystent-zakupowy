@@ -1,0 +1,1179 @@
+{
+  "products": [
+    {
+      "id": "s1",
+      "category": "sluchawki",
+      "name": "Nordtone H3",
+      "price": 189,
+      "rating": 4.6,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "do 40 h na baterii",
+        "składany pałąk"
+      ],
+      "description": "Lekkie nauszne słuchawki Bluetooth z miękkimi poduszkami i składanym pałąkiem. Bateria wystarcza na około 40 godzin słuchania, a 10 minut ładowania daje kolejne 3 godziny. Dobry wybór do domu i na dojazdy.",
+      "image": null
+    },
+    {
+      "id": "s2",
+      "category": "sluchawki",
+      "name": "Nordtone H1",
+      "price": 139,
+      "rating": 4.1,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "do 28 h na baterii",
+        "lekka konstrukcja"
+      ],
+      "description": "Najprostszy model Nordtone: nauszne słuchawki Bluetooth o wadze 180 g. Działają do 28 godzin na baterii i mają wbudowany mikrofon do rozmów. Brzmienie jest zrównoważone, bez mocno podbitego basu.",
+      "image": null
+    },
+    {
+      "id": "s3",
+      "category": "sluchawki",
+      "name": "Echo Arc 200",
+      "price": 159,
+      "rating": 4.3,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "niebieski"
+      },
+      "features": [
+        "do 32 h na baterii",
+        "mikrofon do rozmów"
+      ],
+      "description": "Nauszne słuchawki Bluetooth z odłączanym mikrofonem na pałąku, przydatnym podczas wideorozmów i nauki zdalnej. Bateria działa do 32 godzin.",
+      "image": null
+    },
+    {
+      "id": "s4",
+      "category": "sluchawki",
+      "name": "Pulse Go ANC",
+      "price": 279,
+      "rating": 4.7,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "tak",
+        "kolor": "szary"
+      },
+      "features": [
+        "aktywna redukcja szumów",
+        "do 30 h na baterii"
+      ],
+      "description": "Nauszne słuchawki z aktywną redukcją szumów (ANC), która wycisza szum komunikacji miejskiej i biura. Z włączonym ANC bateria działa do 30 godzin. Tryb kontaktu przepuszcza głos rozmówcy bez zdejmowania słuchawek.",
+      "image": null
+    },
+    {
+      "id": "s5",
+      "category": "sluchawki",
+      "name": "Brzmik Studio One",
+      "price": 129,
+      "rating": 4.4,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "kabel 3,5 mm",
+        "zamknięta konstrukcja"
+      ],
+      "description": "Przewodowe słuchawki studyjne o zamkniętej konstrukcji, która dobrze izoluje od otoczenia. Mają odłączany kabel 3,5 mm o długości 3 m i adapter 6,3 mm. Nie wymagają ładowania.",
+      "image": null
+    },
+    {
+      "id": "s6",
+      "category": "sluchawki",
+      "name": "Echo Buds Lite",
+      "price": 99,
+      "rating": 4.0,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "biały"
+      },
+      "features": [
+        "etui ładujące",
+        "odporne na zachlapania"
+      ],
+      "description": "Douszne słuchawki bezprzewodowe z etui ładującym, które razem z etui działają do 20 godzin. Są odporne na zachlapania (IPX4), więc sprawdzą się na spacerze w deszczu. Sterowanie dotykiem na obudowie.",
+      "image": null
+    },
+    {
+      "id": "s7",
+      "category": "sluchawki",
+      "name": "Nordtone Pods 2",
+      "price": 179,
+      "rating": 4.5,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "tak",
+        "kolor": "czarny"
+      },
+      "features": [
+        "redukcja szumów",
+        "do 24 h z etui"
+      ],
+      "description": "Douszne słuchawki z redukcją szumów i trzema rozmiarami silikonowych wkładek. Same słuchawki działają do 6 godzin, a z etui do 24 godzin.",
+      "image": null
+    },
+    {
+      "id": "s8",
+      "category": "sluchawki",
+      "name": "Pulse Sport Fit",
+      "price": 149,
+      "rating": 4.2,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "zielony"
+      },
+      "features": [
+        "zaczepy na uszy",
+        "odporne na pot"
+      ],
+      "description": "Sportowe słuchawki douszne z zaczepami za uszy, które nie wypadają podczas biegu. Obudowa jest odporna na pot (IPX5). Bateria wystarcza na 8 godzin, z etui na 28.",
+      "image": null
+    },
+    {
+      "id": "s9",
+      "category": "sluchawki",
+      "name": "Brzmik In 5",
+      "price": 49,
+      "rating": 3.9,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "pilot z mikrofonem"
+      ],
+      "description": "Tanie przewodowe słuchawki douszne z pilotem i mikrofonem na kablu. Wtyk 3,5 mm pasuje do większości laptopów; do telefonów bez gniazda słuchawkowego potrzebna jest przejściówka USB-C.",
+      "image": null
+    },
+    {
+      "id": "s10",
+      "category": "sluchawki",
+      "name": "Echo Arc 400 ANC",
+      "price": 349,
+      "rating": 4.6,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "tak",
+        "kolor": "czarny"
+      },
+      "features": [
+        "hybrydowa redukcja szumów",
+        "połączenie z dwoma urządzeniami"
+      ],
+      "description": "Nauszne słuchawki z hybrydową redukcją szumów i połączeniem z dwoma urządzeniami naraz (multipoint). Bateria działa do 45 godzin. Poduszki z pianki z pamięcią kształtu są wygodne przy długim noszeniu.",
+      "image": null
+    },
+    {
+      "id": "s11",
+      "category": "sluchawki",
+      "name": "Nordtone H5 Pro",
+      "price": 499,
+      "rating": 4.8,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "tak",
+        "kolor": "srebrny"
+      },
+      "features": [
+        "adaptacyjna redukcja szumów",
+        "kodek LDAC"
+      ],
+      "description": "Najwyższy model Nordtone z adaptacyjną redukcją szumów i obsługą kodeka LDAC do muzyki w wysokiej jakości. Bateria działa do 50 godzin. W zestawie twarde etui i kabel do słuchania przewodowego.",
+      "image": null
+    },
+    {
+      "id": "s12",
+      "category": "sluchawki",
+      "name": "Pulse Kids",
+      "price": 89,
+      "rating": 4.0,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "różowy"
+      },
+      "features": [
+        "ogranicznik głośności 85 dB",
+        "regulowany pałąk"
+      ],
+      "description": "Przewodowe słuchawki dla dzieci z ogranicznikiem głośności do 85 dB. Lekka konstrukcja i regulowany pałąk pasują na mniejszą głowę. Kabel ma wzmocnione końcówki.",
+      "image": null
+    },
+    {
+      "id": "s13",
+      "category": "sluchawki",
+      "name": "Brzmik Studio Two",
+      "price": 219,
+      "rating": 4.5,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "otwarta konstrukcja",
+        "odłączany kabel"
+      ],
+      "description": "Przewodowe słuchawki o otwartej konstrukcji, dające szeroką scenę dźwięku do słuchania muzyki i montażu nagrań w domu. Otwarte muszle przepuszczają dźwięk na zewnątrz, więc nie nadają się do komunikacji miejskiej.",
+      "image": null
+    },
+    {
+      "id": "s14",
+      "category": "sluchawki",
+      "name": "Echo Gamer X",
+      "price": 199,
+      "rating": 4.3,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czarny"
+      },
+      "features": [
+        "mikrofon z redukcją szumów",
+        "dźwięk przestrzenny przez USB"
+      ],
+      "description": "Przewodowy zestaw do gier z mikrofonem z redukcją szumów i dźwiękiem przestrzennym przez USB. Działa też z kablem 3,5 mm z konsolami. Podświetlenie można wyłączyć.",
+      "image": null
+    },
+    {
+      "id": "s15",
+      "category": "sluchawki",
+      "name": "Nordtone Pods Lite",
+      "price": 119,
+      "rating": 4.1,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "biały"
+      },
+      "features": [
+        "do 20 h z etui",
+        "tryb niskich opóźnień"
+      ],
+      "description": "Proste douszne słuchawki bezprzewodowe. Działają do 5 godzin, z etui do 20 godzin. Mają tryb niskich opóźnień do filmów i gier na telefonie.",
+      "image": null
+    },
+    {
+      "id": "s16",
+      "category": "sluchawki",
+      "name": "Pulse Air Pro",
+      "price": 299,
+      "rating": 4.6,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "tak",
+        "kolor": "czarny"
+      },
+      "features": [
+        "aktywna redukcja szumów",
+        "ładowanie bezprzewodowe etui"
+      ],
+      "description": "Douszne słuchawki z aktywną redukcją szumów i etui ładowanym bezprzewodowo. Działają do 7 godzin, z etui do 30 godzin. Aplikacja pozwala ustawić korektor dźwięku.",
+      "image": null
+    },
+    {
+      "id": "s17",
+      "category": "sluchawki",
+      "name": "Echo Buds Sport",
+      "price": 129,
+      "rating": 4.2,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "niebieski"
+      },
+      "features": [
+        "wodoodporne IPX7",
+        "skrzydełka stabilizujące"
+      ],
+      "description": "Wodoodporne douszne słuchawki (IPX7) do biegania i na siłownię. Skrzydełka stabilizujące trzymają je w uchu. Bateria: 9 godzin, z etui 30 godzin.",
+      "image": null
+    },
+    {
+      "id": "s18",
+      "category": "sluchawki",
+      "name": "Brzmik In 7",
+      "price": 79,
+      "rating": 4.1,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "szary"
+      },
+      "features": [
+        "wtyk USB-C",
+        "płaski kabel"
+      ],
+      "description": "Przewodowe słuchawki douszne z wtykiem USB-C do telefonów bez gniazda słuchawkowego. Mają pilot z mikrofonem i płaski kabel, który się nie plącze.",
+      "image": null
+    },
+    {
+      "id": "s19",
+      "category": "sluchawki",
+      "name": "Pulse Go",
+      "price": 169,
+      "rating": 4.2,
+      "attributes": {
+        "typ": "nauszne",
+        "lacznosc": "bezprzewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "biały"
+      },
+      "features": [
+        "do 35 h na baterii",
+        "szybkie ładowanie USB-C"
+      ],
+      "description": "Nauszne słuchawki Bluetooth bez redukcji szumów. Bateria działa do 35 godzin, a złącze USB-C pozwala na szybkie ładowanie.",
+      "image": null
+    },
+    {
+      "id": "s20",
+      "category": "sluchawki",
+      "name": "Brzmik In 3 Duo",
+      "price": 59,
+      "rating": 3.8,
+      "attributes": {
+        "typ": "douszne",
+        "lacznosc": "przewodowe",
+        "redukcja_szumow": "nie",
+        "kolor": "czerwony"
+      },
+      "features": [
+        "wtyk 3,5 mm"
+      ],
+      "description": "Budżetowe przewodowe słuchawki douszne z wtykiem 3,5 mm. Proste w obsłudze, bez mikrofonu.",
+      "image": null
+    },
+    {
+      "id": "b1",
+      "category": "buty",
+      "name": "Trakt Run 5",
+      "price": 329,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "czarny"
+      },
+      "sizes": {
+        "min": 39,
+        "max": 46
+      },
+      "features": [
+        "amortyzowana podeszwa",
+        "siateczkowa cholewka"
+      ],
+      "description": "Uniwersalne buty do biegania po asfalcie z amortyzowaną podeszwą z pianki i dropem 8 mm. Siateczkowa cholewka dobrze odprowadza ciepło. Nadają się na treningi do półmaratonu.",
+      "image": null
+    },
+    {
+      "id": "b2",
+      "category": "buty",
+      "name": "Trakt Run Lite",
+      "price": 249,
+      "rating": 4.3,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "niebieski"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 44
+      },
+      "features": [
+        "waga 240 g",
+        "oddychająca cholewka"
+      ],
+      "description": "Lekkie buty biegowe (240 g) na krótsze dystanse i szybsze tempo. Mają cieńszą podeszwę niż Trakt Run 5, więc lepiej czuć podłoże.",
+      "image": null
+    },
+    {
+      "id": "b3",
+      "category": "buty",
+      "name": "Trakt Trail X",
+      "price": 449,
+      "rating": 4.7,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "zielony"
+      },
+      "sizes": {
+        "min": 40,
+        "max": 47
+      },
+      "features": [
+        "bieżnik terenowy",
+        "wzmocniony nosek"
+      ],
+      "description": "Buty do biegania w terenie z głębokim bieżnikiem i wzmocnionym noskiem chroniącym przed kamieniami. Membrana ogranicza przemakanie. Na asfalcie są twardsze niż modele miejskie.",
+      "image": null
+    },
+    {
+      "id": "b4",
+      "category": "buty",
+      "name": "Miejski Krok",
+      "price": 199,
+      "rating": 4.2,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "biały"
+      },
+      "sizes": {
+        "min": 37,
+        "max": 45
+      },
+      "features": [
+        "skórzana cholewka",
+        "wyjmowana wkładka"
+      ],
+      "description": "Klasyczne białe sneakersy ze skórzaną cholewką i wyjmowaną wkładką. Pasują do codziennych stylizacji, ale nie są przeznaczone do biegania.",
+      "image": null
+    },
+    {
+      "id": "b5",
+      "category": "buty",
+      "name": "Miejski Krok Mid",
+      "price": 259,
+      "rating": 4.1,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "szary"
+      },
+      "sizes": {
+        "min": 40,
+        "max": 46
+      },
+      "features": [
+        "za kostkę",
+        "ocieplana wyściółka"
+      ],
+      "description": "Buty za kostkę z ocieploną wyściółką na jesień i zimę. Gumowa podeszwa ma głębszy bieżnik niż Miejski Krok.",
+      "image": null
+    },
+    {
+      "id": "b6",
+      "category": "buty",
+      "name": "Siła Pro",
+      "price": 289,
+      "rating": 4.5,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "czarny"
+      },
+      "sizes": {
+        "min": 38,
+        "max": 46
+      },
+      "features": [
+        "płaska, stabilna podeszwa",
+        "pasek na śródstopiu"
+      ],
+      "description": "Buty treningowe z płaską, stabilną podeszwą do przysiadów i martwego ciągu. Pasek na śródstopiu usztywnia stopę. Nie mają miękkiej amortyzacji, więc nie nadają się do biegania.",
+      "image": null
+    },
+    {
+      "id": "b7",
+      "category": "buty",
+      "name": "Siła Base",
+      "price": 179,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "czerwony"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 44
+      },
+      "features": [
+        "elastyczna podeszwa"
+      ],
+      "description": "Lekkie buty na zajęcia fitness i trening obwodowy z elastyczną podeszwą. Dobrze sprawdzają się przy skakance i ćwiczeniach w sali.",
+      "image": null
+    },
+    {
+      "id": "b8",
+      "category": "buty",
+      "name": "Bieg Sprint 2",
+      "price": 199,
+      "rating": 4.1,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "szary"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 45
+      },
+      "features": [
+        "amortyzacja w pięcie",
+        "odblaski"
+      ],
+      "description": "Niedrogie buty do biegania rekreacyjnego z amortyzacją w pięcie i elementami odblaskowymi do biegania po zmroku. Dobre na pierwsze treningi.",
+      "image": null
+    },
+    {
+      "id": "b9",
+      "category": "buty",
+      "name": "Trakt Run Max",
+      "price": 399,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "biały"
+      },
+      "sizes": {
+        "min": 38,
+        "max": 47
+      },
+      "features": [
+        "maksymalna amortyzacja",
+        "szeroka podeszwa"
+      ],
+      "description": "Buty z najgrubszą amortyzacją w ofercie, przeznaczone na długie dystanse i dla cięższych biegaczy. Szeroka podeszwa daje stabilność przy zmęczeniu.",
+      "image": null
+    },
+    {
+      "id": "b10",
+      "category": "buty",
+      "name": "Bieg Asfalt",
+      "price": 159,
+      "rating": 3.9,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "niebieski"
+      },
+      "sizes": {
+        "min": 37,
+        "max": 45
+      },
+      "features": [
+        "lekka pianka",
+        "wzmocniona pięta"
+      ],
+      "description": "Proste buty biegowe na asfalt z lekką pianką i wzmocnioną piętą. Najtańszy model do biegania w ofercie.",
+      "image": null
+    },
+    {
+      "id": "b11",
+      "category": "buty",
+      "name": "Bieg Tempo",
+      "price": 279,
+      "rating": 4.4,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "czerwony"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 43
+      },
+      "features": [
+        "sprężysta płytka w podeszwie",
+        "waga 210 g"
+      ],
+      "description": "Startowe buty biegowe z elastyczną płytką w podeszwie, która dodaje sprężystości przy szybkim biegu. Ważą tylko 210 g.",
+      "image": null
+    },
+    {
+      "id": "b12",
+      "category": "buty",
+      "name": "Trakt Trail Lite",
+      "price": 319,
+      "rating": 4.4,
+      "attributes": {
+        "przeznaczenie": "do biegania",
+        "kolor": "szary"
+      },
+      "sizes": {
+        "min": 37,
+        "max": 46
+      },
+      "features": [
+        "bieżnik terenowy",
+        "szybkie schnięcie"
+      ],
+      "description": "Lżejsza wersja butów terenowych z płytszym bieżnikiem, dobra na leśne ścieżki i szuter. Cholewka szybko schnie po przemoczeniu.",
+      "image": null
+    },
+    {
+      "id": "b13",
+      "category": "buty",
+      "name": "Siła Max",
+      "price": 349,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "czarny"
+      },
+      "sizes": {
+        "min": 40,
+        "max": 47
+      },
+      "features": [
+        "wzmocniona cholewka",
+        "do treningu funkcjonalnego"
+      ],
+      "description": "Buty do treningu funkcjonalnego i crossfitu z wzmocnioną cholewką odporną na wspinanie po linie. Łączą stabilną piętę z elastycznym przodem.",
+      "image": null
+    },
+    {
+      "id": "b14",
+      "category": "buty",
+      "name": "Siła Flex",
+      "price": 219,
+      "rating": 4.2,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "biały"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 45
+      },
+      "features": [
+        "elastyczna podeszwa",
+        "oddychająca cholewka"
+      ],
+      "description": "Uniwersalne buty na siłownię i zajęcia grupowe z elastyczną podeszwą i oddychającą cholewką.",
+      "image": null
+    },
+    {
+      "id": "b15",
+      "category": "buty",
+      "name": "Siła Lift",
+      "price": 399,
+      "rating": 4.7,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "czarny"
+      },
+      "sizes": {
+        "min": 39,
+        "max": 47
+      },
+      "features": [
+        "podwyższona twarda pięta",
+        "dwa paski"
+      ],
+      "description": "Specjalistyczne buty do podnoszenia ciężarów z twardą, podwyższoną piętą, która ułatwia głęboki przysiad. Zapinane na dwa paski.",
+      "image": null
+    },
+    {
+      "id": "b16",
+      "category": "buty",
+      "name": "Siła Studio",
+      "price": 149,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "na siłownię",
+        "kolor": "różowy"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 42
+      },
+      "features": [
+        "lekka konstrukcja",
+        "miękka wyściółka"
+      ],
+      "description": "Lekkie buty na fitness, pilates i zajęcia taneczne. Miękka wyściółka i niska waga.",
+      "image": null
+    },
+    {
+      "id": "b17",
+      "category": "buty",
+      "name": "Miejski Krok Slip",
+      "price": 169,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "czarny"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 44
+      },
+      "features": [
+        "wsuwane, bez sznurówek"
+      ],
+      "description": "Wsuwane buty bez sznurówek z elastyczną cholewką, wygodne do szybkiego założenia. Do miasta i na wyjazdy.",
+      "image": null
+    },
+    {
+      "id": "b18",
+      "category": "buty",
+      "name": "Miejski Spacer",
+      "price": 229,
+      "rating": 4.4,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "szary"
+      },
+      "sizes": {
+        "min": 38,
+        "max": 47
+      },
+      "features": [
+        "amortyzowana wkładka",
+        "do długich spacerów"
+      ],
+      "description": "Wygodne buty do długich spacerów z amortyzowaną wkładką i szerszym przodem. Polecane dla osób, które dużo chodzą.",
+      "image": null
+    },
+    {
+      "id": "b19",
+      "category": "buty",
+      "name": "Miejski Krok Canvas",
+      "price": 139,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "niebieski"
+      },
+      "sizes": {
+        "min": 36,
+        "max": 46
+      },
+      "features": [
+        "materiałowa cholewka"
+      ],
+      "description": "Lekkie trampki z materiałową cholewką na wiosnę i lato. Najtańszy model na co dzień.",
+      "image": null
+    },
+    {
+      "id": "b20",
+      "category": "buty",
+      "name": "Miejski Trek",
+      "price": 299,
+      "rating": 4.5,
+      "attributes": {
+        "przeznaczenie": "na co dzień",
+        "kolor": "zielony"
+      },
+      "sizes": {
+        "min": 39,
+        "max": 47
+      },
+      "features": [
+        "lekki trekking",
+        "wodoodporna membrana"
+      ],
+      "description": "Lekkie buty trekkingowe na miasto i łatwe szlaki, z wodoodporną membraną i bieżnikiem na mokre nawierzchnie.",
+      "image": null
+    },
+    {
+      "id": "l1",
+      "category": "laptopy",
+      "name": "Nova Book 15",
+      "price": 1899,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 15.6,
+        "ram": 8,
+        "kolor": "szary"
+      },
+      "features": [
+        "8 GB RAM",
+        "dysk 512 GB"
+      ],
+      "description": "Podstawowy laptop do nauki i przeglądania internetu z ekranem 15,6 cala Full HD. Ma 8 GB RAM i dysk SSD 512 GB. Przy wielu kartach w przeglądarce może zwalniać.",
+      "image": null
+    },
+    {
+      "id": "l2",
+      "category": "laptopy",
+      "name": "Nova Book 14",
+      "price": 2299,
+      "rating": 4.3,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 14,
+        "ram": 16,
+        "kolor": "srebrny"
+      },
+      "features": [
+        "16 GB RAM",
+        "waga 1,3 kg"
+      ],
+      "description": "Lekki laptop (1,3 kg) z ekranem 14 cali i 16 GB RAM, wygodny do noszenia na zajęcia. Bateria działa do 10 godzin przy pracy biurowej.",
+      "image": null
+    },
+    {
+      "id": "l3",
+      "category": "laptopy",
+      "name": "Orbis Air 13",
+      "price": 3499,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 13.3,
+        "ram": 16,
+        "kolor": "srebrny"
+      },
+      "features": [
+        "16 GB RAM",
+        "do 15 h na baterii"
+      ],
+      "description": "Cienki laptop w aluminiowej obudowie z jasnym ekranem 13,3 cala. Bateria wytrzymuje do 15 godzin. Pracuje cicho, bez wentylatora.",
+      "image": null
+    },
+    {
+      "id": "l4",
+      "category": "laptopy",
+      "name": "Nova Book 15 Plus",
+      "price": 3199,
+      "rating": 4.4,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 15.6,
+        "ram": 16,
+        "kolor": "szary"
+      },
+      "features": [
+        "16 GB RAM",
+        "klawiatura numeryczna"
+      ],
+      "description": "Laptop biurowy z klawiaturą numeryczną, 16 GB RAM i dyskiem 1 TB. Ma port HDMI, czytnik kart i złącze sieciowe, więc w biurze nie wymaga przejściówek.",
+      "image": null
+    },
+    {
+      "id": "l5",
+      "category": "laptopy",
+      "name": "Orbis Pro 16",
+      "price": 5999,
+      "rating": 4.8,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 16,
+        "ram": 32,
+        "kolor": "szary"
+      },
+      "features": [
+        "32 GB RAM",
+        "matryca o wysokiej rozdzielczości"
+      ],
+      "description": "Wydajny laptop do pracy kreatywnej i programowania z 32 GB RAM i matrycą 16 cali o wysokiej rozdzielczości i wiernych kolorach. Sprawdza się przy edycji zdjęć i wideo.",
+      "image": null
+    },
+    {
+      "id": "l6",
+      "category": "laptopy",
+      "name": "Kruk G15",
+      "price": 4599,
+      "rating": 4.5,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 15.6,
+        "ram": 16,
+        "kolor": "czarny"
+      },
+      "features": [
+        "karta graficzna do gier",
+        "ekran 144 Hz"
+      ],
+      "description": "Laptop do gier z kartą graficzną średniej klasy i ekranem 144 Hz. Uruchamia nowe gry w Full HD na średnich i wysokich ustawieniach. Pod obciążeniem wentylatory są dobrze słyszalne.",
+      "image": null
+    },
+    {
+      "id": "l7",
+      "category": "laptopy",
+      "name": "Kruk G17",
+      "price": 6999,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 17.3,
+        "ram": 32,
+        "kolor": "czarny"
+      },
+      "features": [
+        "32 GB RAM",
+        "ekran 165 Hz"
+      ],
+      "description": "Duży laptop do gier z ekranem 17,3 cala 165 Hz, 32 GB RAM i mocną kartą graficzną. Waży 2,8 kg, więc lepiej sprawdza się na biurku niż w plecaku.",
+      "image": null
+    },
+    {
+      "id": "l8",
+      "category": "laptopy",
+      "name": "Nova Book 14 Lite",
+      "price": 1599,
+      "rating": 3.9,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 14,
+        "ram": 8,
+        "kolor": "niebieski"
+      },
+      "features": [
+        "8 GB RAM",
+        "dysk 256 GB"
+      ],
+      "description": "Najtańszy laptop w ofercie, do nauki zdalnej, dokumentów i wideorozmów. Ma 8 GB RAM i dysk 256 GB, więc pliki warto trzymać w chmurze.",
+      "image": null
+    },
+    {
+      "id": "l9",
+      "category": "laptopy",
+      "name": "Atlas Student 15",
+      "price": 2599,
+      "rating": 4.2,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 15.6,
+        "ram": 16,
+        "kolor": "szary"
+      },
+      "features": [
+        "16 GB RAM",
+        "wzmocniona obudowa"
+      ],
+      "description": "Laptop dla studentów z 16 GB RAM, ekranem 15,6 cala i dyskiem 512 GB. Wzmocniona obudowa przeszła testy upadku z wysokości biurka.",
+      "image": null
+    },
+    {
+      "id": "l10",
+      "category": "laptopy",
+      "name": "Orbis Air 15",
+      "price": 4299,
+      "rating": 4.7,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 15.3,
+        "ram": 16,
+        "kolor": "srebrny"
+      },
+      "features": [
+        "16 GB RAM",
+        "do 15 h na baterii"
+      ],
+      "description": "Większa wersja Orbis Air z ekranem 15,3 cala i dobrymi głośnikami. Bateria działa do 15 godzin, obudowa jest aluminiowa.",
+      "image": null
+    },
+    {
+      "id": "l11",
+      "category": "laptopy",
+      "name": "Nova Flip 14",
+      "price": 2799,
+      "rating": 4.2,
+      "attributes": {
+        "przeznaczenie": "do nauki",
+        "ekran": 14,
+        "ram": 16,
+        "kolor": "srebrny"
+      },
+      "features": [
+        "ekran dotykowy 2 w 1",
+        "rysik w zestawie"
+      ],
+      "description": "Laptop 2 w 1 z dotykowym ekranem 14 cali, który można złożyć jak tablet. W zestawie rysik do odręcznych notatek.",
+      "image": null
+    },
+    {
+      "id": "l12",
+      "category": "laptopy",
+      "name": "Atlas Pro 14",
+      "price": 3899,
+      "rating": 4.5,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 14,
+        "ram": 16,
+        "kolor": "czarny"
+      },
+      "features": [
+        "czytnik linii papilarnych",
+        "bateria na cały dzień"
+      ],
+      "description": "Biznesowy laptop 14 cali z czytnikiem linii papilarnych, kamerą z zasłonką i wzmocnioną obudową. Bateria wystarcza na cały dzień pracy.",
+      "image": null
+    },
+    {
+      "id": "l13",
+      "category": "laptopy",
+      "name": "Atlas Pro 16",
+      "price": 4799,
+      "rating": 4.6,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 16,
+        "ram": 32,
+        "kolor": "czarny"
+      },
+      "features": [
+        "32 GB RAM",
+        "dwa porty Thunderbolt"
+      ],
+      "description": "Większy model biznesowy z 32 GB RAM do pracy z wieloma programami i maszynami wirtualnymi. Dwa szybkie porty pozwalają podłączyć dwa monitory.",
+      "image": null
+    },
+    {
+      "id": "l14",
+      "category": "laptopy",
+      "name": "Nova Book 17",
+      "price": 2999,
+      "rating": 4.1,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 17.3,
+        "ram": 16,
+        "kolor": "szary"
+      },
+      "features": [
+        "ekran 17,3 cala",
+        "klawiatura numeryczna"
+      ],
+      "description": "Laptop z dużym ekranem 17,3 cala do pracy na arkuszach i dwóch oknach obok siebie. Waży 2,4 kg.",
+      "image": null
+    },
+    {
+      "id": "l15",
+      "category": "laptopy",
+      "name": "Orbis Pro 14",
+      "price": 4999,
+      "rating": 4.7,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 14.2,
+        "ram": 16,
+        "kolor": "srebrny"
+      },
+      "features": [
+        "bardzo jasny ekran",
+        "do 17 h na baterii"
+      ],
+      "description": "Kompaktowy laptop dla programistów i projektantów z bardzo jasnym ekranem 14,2 cala i baterią do 17 godzin.",
+      "image": null
+    },
+    {
+      "id": "l16",
+      "category": "laptopy",
+      "name": "Nova Book 13 Biz",
+      "price": 2499,
+      "rating": 4.0,
+      "attributes": {
+        "przeznaczenie": "do pracy",
+        "ekran": 13.3,
+        "ram": 8,
+        "kolor": "szary"
+      },
+      "features": [
+        "waga 1,1 kg",
+        "8 GB RAM"
+      ],
+      "description": "Mały laptop do pracy w podróży: 13,3 cala i 1,1 kg. Ma 8 GB RAM, które wystarczą do poczty, dokumentów i wideorozmów.",
+      "image": null
+    },
+    {
+      "id": "l17",
+      "category": "laptopy",
+      "name": "Kruk G15 Lite",
+      "price": 3699,
+      "rating": 4.2,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 15.6,
+        "ram": 16,
+        "kolor": "czarny"
+      },
+      "features": [
+        "ekran 144 Hz",
+        "karta graficzna podstawowej klasy"
+      ],
+      "description": "Tańszy laptop do gier z ekranem 144 Hz i kartą graficzną podstawowej klasy. Popularne gry sieciowe działają płynnie na średnich ustawieniach.",
+      "image": null
+    },
+    {
+      "id": "l18",
+      "category": "laptopy",
+      "name": "Kruk G16 Pro",
+      "price": 8499,
+      "rating": 4.8,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 16,
+        "ram": 32,
+        "kolor": "czarny"
+      },
+      "features": [
+        "ekran 240 Hz",
+        "karta graficzna najwyższej klasy"
+      ],
+      "description": "Najmocniejszy laptop do gier w ofercie z ekranem 240 Hz i kartą graficzną najwyższej klasy. Nadaje się też do renderowania grafiki 3D.",
+      "image": null
+    },
+    {
+      "id": "l19",
+      "category": "laptopy",
+      "name": "Kruk G14",
+      "price": 5499,
+      "rating": 4.5,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 14,
+        "ram": 16,
+        "kolor": "biały"
+      },
+      "features": [
+        "waga 1,7 kg",
+        "ekran 120 Hz"
+      ],
+      "description": "Kompaktowy laptop do gier 14 cali o wadze 1,7 kg, z wydajną kartą graficzną i ekranem 120 Hz. Łatwiej go nosić niż typowe laptopy do gier.",
+      "image": null
+    },
+    {
+      "id": "l20",
+      "category": "laptopy",
+      "name": "Kruk G17 Lite",
+      "price": 4999,
+      "rating": 4.3,
+      "attributes": {
+        "przeznaczenie": "do gier",
+        "ekran": 17.3,
+        "ram": 16,
+        "kolor": "czarny"
+      },
+      "features": [
+        "ekran 17,3 cala 144 Hz",
+        "miejsce na dodatkową pamięć"
+      ],
+      "description": "Laptop do gier z dużym ekranem 17,3 cala 144 Hz w niższej cenie. Ma łatwo dostępne gniazda na dodatkową pamięć.",
+      "image": null
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "categories": {
+    "sluchawki": {
+      "label": "słuchawki",
+      "title": "Słuchawki",
+      "attributes": {
+        "typ": {
+          "label": "Typ",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "douszne",
+            "nauszne"
+          ],
+          "question": "Wolisz słuchawki douszne czy nauszne?",
+          "suggestions": [
+            "Douszne",
+            "Nauszne"
+          ]
+        },
+        "lacznosc": {
+          "label": "Łączność",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "bezprzewodowe",
+            "przewodowe"
+          ],
+          "question": "Mają być bezprzewodowe czy przewodowe?",
+          "suggestions": [
+            "Bezprzewodowe",
+            "Przewodowe"
+          ]
+        },
+        "redukcja_szumow": {
+          "label": "Redukcja szumów",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "tak",
+            "nie"
+          ],
+          "question": "Zależy Ci na aktywnej redukcji szumów?",
+          "suggestions": [
+            "Z redukcją szumów",
+            "Bez znaczenia"
+          ]
+        },
+        "kolor": {
+          "label": "Kolor",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "czarny",
+            "biały",
+            "szary",
+            "srebrny",
+            "niebieski",
+            "zielony",
+            "czerwony",
+            "różowy"
+          ],
+          "question": "Masz ulubiony kolor?",
+          "suggestions": [
+            "Czarne",
+            "Białe"
+          ]
+        }
+      },
+      "budget": {
+        "required": true,
+        "question": "Ile chcesz maksymalnie wydać?",
+        "suggestions": [
+          "Do 150 zł",
+          "Do 300 zł"
+        ]
+      }
+    },
+    "buty": {
+      "label": "buty sportowe",
+      "title": "Buty sportowe",
+      "attributes": {
+        "przeznaczenie": {
+          "label": "Przeznaczenie",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "do biegania",
+            "na siłownię",
+            "na co dzień"
+          ],
+          "question": "Do czego mają służyć: do biegania, na siłownię czy na co dzień?",
+          "suggestions": [
+            "Do biegania",
+            "Na siłownię",
+            "Na co dzień"
+          ]
+        },
+        "rozmiar": {
+          "label": "Rozmiar",
+          "type": "size",
+          "required": true,
+          "min": 35,
+          "max": 48,
+          "question": "Jaki nosisz rozmiar?",
+          "suggestions": [
+            "Rozmiar 39",
+            "Rozmiar 42",
+            "Rozmiar 44"
+          ]
+        },
+        "kolor": {
+          "label": "Kolor",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "czarny",
+            "biały",
+            "szary",
+            "niebieski",
+            "zielony",
+            "czerwony",
+            "różowy"
+          ],
+          "question": "Masz ulubiony kolor?",
+          "suggestions": [
+            "Czarne",
+            "Białe"
+          ]
+        }
+      },
+      "budget": {
+        "required": true,
+        "question": "Ile chcesz maksymalnie wydać?",
+        "suggestions": [
+          "Do 250 zł",
+          "Do 400 zł"
+        ]
+      }
+    },
+    "laptopy": {
+      "label": "laptopy",
+      "title": "Laptopy",
+      "attributes": {
+        "przeznaczenie": {
+          "label": "Przeznaczenie",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "do nauki",
+            "do pracy",
+            "do gier"
+          ],
+          "question": "Do czego będzie Ci służył: do nauki, do pracy czy do gier?",
+          "suggestions": [
+            "Do nauki",
+            "Do pracy",
+            "Do gier"
+          ]
+        },
+        "ekran": {
+          "label": "Ekran",
+          "type": "number",
+          "required": false,
+          "unit": "cale",
+          "match": "nearest",
+          "min": 11,
+          "max": 18,
+          "question": "Jaki rozmiar ekranu Ci odpowiada?",
+          "suggestions": [
+            "14 cali",
+            "15,6 cala",
+            "17 cali"
+          ]
+        },
+        "ram": {
+          "label": "Pamięć RAM",
+          "type": "number",
+          "required": false,
+          "unit": "GB",
+          "match": "min",
+          "min": 4,
+          "max": 64,
+          "question": "Ile pamięci RAM potrzebujesz?",
+          "suggestions": [
+            "8 GB",
+            "16 GB",
+            "32 GB"
+          ]
+        },
+        "kolor": {
+          "label": "Kolor",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "czarny",
+            "szary",
+            "srebrny",
+            "niebieski",
+            "biały"
+          ],
+          "question": "Masz ulubiony kolor?",
+          "suggestions": [
+            "Srebrny",
+            "Czarny"
+          ]
+        }
+      },
+      "budget": {
+        "required": true,
+        "question": "Jaki masz budżet?",
+        "suggestions": [
+          "Do 2500 zł",
+          "Do 4000 zł",
+          "Do 6000 zł"
+        ]
+      }
+    }
+  }
+}

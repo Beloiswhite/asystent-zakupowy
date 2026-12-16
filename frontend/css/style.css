@@ -421,6 +421,9 @@ svg { display: block; }
 }
 
 .product__reason { flex: 1; margin: 0; padding: 0 2px; font-size: 0.875rem; color: var(--ink-soft); }
+.product__more { padding: 0 2px; font-size: 0.875rem; color: var(--ink-soft); }
+.product__more summary { color: var(--brand); font-weight: 700; cursor: pointer; }
+.product__more p { margin: 6px 0 0; }
 .product__choose { width: 100%; }
 .product--chosen .product__choose:disabled { background: var(--brand-soft); color: var(--brand); }
 
@@ -841,6 +844,8 @@ svg { display: block; }
 }
 .debug__title { margin: 0 0 2px; font-weight: 700; }
 .debug__modes { max-width: 15em; margin: 0 0 4px; color: var(--ink-soft); }
+.debug__timings { max-width: 15em; margin: 2px 0 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.debug__timings:empty { display: none; }
 .debug label:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
 .debug label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 

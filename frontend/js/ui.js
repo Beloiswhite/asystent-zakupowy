@@ -233,6 +233,9 @@
         h('p', { className: 'product__price' }, h('span', { className: 'tag', text: formatPrice(p.price) })),
         attributeList(p),
         p.reason ? h('p', { className: 'product__reason', text: p.reason }) : null,
+        p.description ? h('details', { className: 'product__more' },
+          h('summary', { text: 'Opis produktu' }),
+          h('p', { text: p.description })) : null,
         button);
       button.addEventListener('click', () => onSelect(p));
       cards.set(p.id, { card, button });
